@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>AI Agent Factory — Исследование и стратегия</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #1a1a2e;
+  line-height: 1.6;
+  font-size: 11pt;
+  background: #fff;
+}
+
+.page-break { page-break-before: always; }
+
+.cover {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2d1b69 100%);
+  color: white;
+  padding: 60px;
+}
+
+.cover h1 {
+  font-size: 42pt;
+  font-weight: 700;
+  margin-bottom: 16px;
+  letter-spacing: -1px;
+}
+
+.cover .subtitle {
+  font-size: 18pt;
+  font-weight: 300;
+  opacity: 0.85;
+  margin-bottom: 40px;
+}
+
+.cover .meta {
+  font-size: 11pt;
+  opacity: 0.6;
+  margin-top: 60px;
+}
+
+.toc {
+  padding: 60px;
+}
+
+.toc h2 {
+  font-size: 24pt;
+  margin-bottom: 30px;
+  color: #1a1a2e;
+}
+
+.toc-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px dotted #ccc;
+  font-size: 12pt;
+}
+
+.toc-item.section {
+  font-weight: 600;
+  margin-top: 16px;
+  border-bottom: 2px solid #2d1b69;
+  color: #2d1b69;
+}
+
+.content {
+  padding: 40px 60px;
+}
+
+h2 {
+  font-size: 22pt;
+  color: #2d1b69;
+  margin: 40px 0 20px 0;
+  padding-bottom: 8px;
+  border-bottom: 3px solid #2d1b69;
+}
+
+h3 {
+  font-size: 15pt;
+  color: #1a1a2e;
+  margin: 28px 0 12px 0;
+}
+
+h4 {
+  font-size: 12pt;
+  color: #555;
+  margin: 20px 0 8px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+p { margin-bottom: 12px; }
+
+.verdict {
+  background: linear-gradient(135deg, #f0e6ff 0%, #e8f4f8 100%);
+  border-left: 4px solid #2d1b69;
+  padding: 16px 20px;
+  margin: 20px 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.verdict-title {
+  font-weight: 700;
+  color: #2d1b69;
+  font-size: 12pt;
+  margin-bottom: 6px;
+}
+
+.verdict-red {
+  background: linear-gradient(135deg, #ffe6e6 0%, #fff0f0 100%);
+  border-left: 4px solid #c0392b;
+}
+
+.verdict-red .verdict-title { color: #c0392b; }
+
+.verdict-green {
+  background: linear-gradient(135deg, #e6ffe6 0%, #f0fff0 100%);
+  border-left: 4px solid #27ae60;
+}
+
+.verdict-green .verdict-title { color: #27ae60; }
+
+.verdict-yellow {
+  background: linear-gradient(135deg, #fff8e1 0%, #fffde7 100%);
+  border-left: 4px solid #f39c12;
+}
+
+.verdict-yellow .verdict-title { color: #f39c12; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 10pt;
+}
+
+th {
+  background: #2d1b69;
+  color: white;
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+}
+
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+tr:nth-child(even) { background: #f8f8fc; }
+
+.key-number {
+  display: inline-block;
+  background: #2d1b69;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 10pt;
+  margin: 2px;
+}
+
+.highlight-box {
+  background: #f8f8fc;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 16px 0;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 16px 0;
+}
+
+.do-box {
+  background: #e8f5e9;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.dont-box {
+  background: #ffebee;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.do-box h4, .dont-box h4 { margin-top: 0; }
+
+ul { margin: 8px 0 12px 20px; }
+li { margin-bottom: 4px; }
+
+.footer {
+  text-align: center;
+  font-size: 9pt;
+  color: #999;
+  padding: 20px;
+  border-top: 1px solid #eee;
+  margin-top: 40px;
+}
+
+.exec-summary {
+  background: #f8f8fc;
+  border: 2px solid #2d1b69;
+  border-radius: 12px;
+  padding: 30px;
+  margin: 20px 0;
+}
+
+.exec-summary h3 {
+  color: #2d1b69;
+  margin-top: 0;
+}
+
+.decision-box {
+  background: #fff;
+  border: 2px solid #2d1b69;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 12px 0;
+}
+
+.decision-box .q {
+  font-weight: 700;
+  color: #2d1b69;
+  margin-bottom: 4px;
+}
+
+.decision-box .a {
+  color: #333;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.stat-card {
+  background: #f8f8fc;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+}
+
+.stat-card .num {
+  font-size: 24pt;
+  font-weight: 700;
+  color: #2d1b69;
+}
+
+.stat-card .label {
+  font-size: 9pt;
+  color: #666;
+  margin-top: 4px;
+}
+</style>
+</head>
+<body>
+
+<!-- ОБЛОЖКА -->
+<div class="cover">
+  <h1>AI Agent Factory</h1>
+  <div class="subtitle">Стратегический ресерч и рекомендации</div>
+  <div style="font-size: 13pt; opacity: 0.7; margin-top: 20px;">
+    Рынок · Конкуренты · Аудитория · Позиционирование · Бренд · GTM
+  </div>
+  <div class="meta">
+    Аналитик: Claude (Opus 4.6) · Дата: 13 апреля 2026<br>
+    Подготовлено для принятия стратегических решений
+  </div>
+</div>
+
+<!-- ОГЛАВЛЕНИЕ -->
+<div class="toc page-break">
+  <h2>Содержание</h2>
+  <div class="toc-item section">1. Executive Summary</div>
+  <div class="toc-item section">2. Рынок и конкурентный ландшафт</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;2.1 Размер рынка</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;2.2 Конкуренты — кто и как</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;2.3 Позиционирование AI Agent Factory</div>
+  <div class="toc-item section">3. Целевая аудитория</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;3.1 Три портрета клиента</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;3.2 Психология покупателя</div>
+  <div class="toc-item section">4. Бизнес-модель и unit-экономика</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;4.1 Ценообразование</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;4.2 Маржинальность и break-even</div>
+  <div class="toc-item section">5. Личный бренд и контент</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;5.1 Паттерны успеха лидеров</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;5.2 Ошибки конкурентов</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;5.3 Стиль и формулы контента</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;5.4 Незанятые ниши</div>
+  <div class="toc-item section">6. Go-to-Market</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;6.1 Roadmap: 0 → 10 → 100 клиентов</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;6.2 Техническая валидация</div>
+  <div class="toc-item section">7. Решения, которые нужно принять</div>
+  <div class="toc-item section">8. Каналы мониторинга</div>
+</div>
+
+<!-- 1. EXECUTIVE SUMMARY -->
+<div class="content page-break">
+
+<h2>1. Executive Summary</h2>
+
+<div class="exec-summary">
+<h3>О чём этот документ</h3>
+<p>Полный предпроектный ресерч AI Agent Factory — автоматизированной фабрики, где AI-агенты создают других AI-агентов для бизнеса. Исследовано: 15+ конкурентов, 6 founder-брендов, 4 YouTube-канала, 7 Telegram-каналов, 6 newsletters. Все данные актуальны на апрель 2026.</p>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="num">$52B</div>
+    <div class="label">Рынок AI-агентов к 2030<br>(CAGR 46%)</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">82-84%</div>
+    <div class="label">Gross margin<br>на каждом клиенте</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">4-5</div>
+    <div class="label">Клиентов до<br>break-even (без ЗП)</div>
+  </div>
+</div>
+
+<div class="verdict verdict-green">
+  <div class="verdict-title">ГЛАВНЫЙ ВЕРДИКТ</div>
+  <p><strong>Рынок огромный, растёт на 46% в год, конкуренция в нашей нише (автоматизированная фабрика) — минимальная.</strong> Но стратегия "сначала бренд, потом продукт" — правильная. Все успешные проекты в нише росли через личный бренд основателя, а не через рекламу. Ни один лидер не вырос через cold outreach.</p>
+  <p style="margin-top:8px"><strong>Рекомендация:</strong> 80% усилий на бренд + контент + PoC. 20% на продукт. Клиенты придут через контент.</p>
+</div>
+
+<h3>5 ключевых выводов</h3>
+
+<table>
+<tr><th>#</th><th>Вывод</th><th>Уверенность</th></tr>
+<tr><td>1</td><td><strong>Ниша "фабрика агентов" свободна.</strong> Есть платформы (Relevance AI, Lindy) и агентства ($20-200K). Между ними — gap: "сделаем за вас быстро и дёшево". Мы туда.</td><td>Высокая</td></tr>
+<tr><td>2</td><td><strong>Founder = бренд.</strong> Lindy = Flo, CrewAI = João, n8n education = Nate. Без личного бренда основателя компания невидима.</td><td>Высокая</td></tr>
+<tr><td>3</td><td><strong>Русскоязычный build in public в AI-агентах — незанятая ниша.</strong> На западе стандарт. В России никто системно не делает.</td><td>Высокая</td></tr>
+<tr><td>4</td><td><strong>Setup fee покрывает CAC в 1-й месяц.</strong> LTV:CAC от 9:1 до 30:1. Unit-экономика работает при 5+ клиентах.</td><td>Средняя (нужен PoC)</td></tr>
+<tr><td>5</td><td><strong>~80% pipeline автоматизируемо.</strong> 20% нужен human-in-the-loop. Phase 1 = 60-70% автоматизации.</td><td>Средняя (нужен PoC)</td></tr>
+</table>
+
+</div>
+
+<!-- 2. РЫНОК И КОНКУРЕНТЫ -->
+<div class="content page-break">
+
+<h2>2. Рынок и конкурентный ландшафт</h2>
+
+<h3>2.1 Размер рынка</h3>
+
+<table>
+<tr><th>Метрика</th><th>Значение</th><th>Источник</th></tr>
+<tr><td>Глобальный рынок AI-агентов (2026)</td><td>$7.8B</td><td>AImagicX</td></tr>
+<tr><td>Прогноз к 2030</td><td>$52B (CAGR 46%)</td><td>AImagicX</td></tr>
+<tr><td>AI Customer Service (2026)</td><td>$15.12B</td><td>Ringly.io</td></tr>
+<tr><td>Российский рынок ИИ (2026)</td><td>700-900 млрд руб.</td><td>РБК</td></tr>
+<tr><td>% SMB инвестирующих в AI (US)</td><td>57% (vs 36% в 2023)</td><td>Techaisle</td></tr>
+<tr><td>% компаний РФ с ИИ-агентами</td><td>39%</td><td>ComNews</td></tr>
+</table>
+
+<div class="verdict verdict-green">
+  <div class="verdict-title">ВЕРДИКТ: РЫНОК</div>
+  <p>Рынок в фазе взрывного роста. 46% CAGR означает удвоение каждые ~18 месяцев. Окно first-mover advantage — 12 месяцев для накопления данных и экспертизы. После этого крупные платформы (Яндекс, Сбер, CrewAI) добавят "auto-build" и конкурировать станет сложнее.</p>
+</div>
+
+<h3>2.2 Конкуренты — кто и как</h3>
+
+<h4>Глобальные платформы</h4>
+
+<table>
+<tr><th>Конкурент</th><th>Модель</th><th>Цена</th><th>Слабость</th></tr>
+<tr><td><strong>Relevance AI</strong></td><td>No-code builder, 9000+ tools</td><td>$19-234/мес</td><td>Сложный UI, непредсказуемые кредиты</td></tr>
+<tr><td><strong>CrewAI</strong></td><td>Open-source + Enterprise</td><td>Free → $120K/год</td><td>Нужен Python, дорогой Enterprise</td></tr>
+<tr><td><strong>Lindy AI</strong></td><td>No-code "цифровые работники"</td><td>$19.99-299/мес</td><td>Кредитная система непредсказуема</td></tr>
+<tr><td><strong>Dify</strong></td><td>Open-source RAG + agents</td><td>Free → $159/мес</td><td>Нужна инфраструктура для self-host</td></tr>
+<tr><td><strong>Voiceflow</strong></td><td>Visual bot builder</td><td>$60-150/editor/мес</td><td>Дорого при масштабировании</td></tr>
+</table>
+
+<h4>Российские платформы</h4>
+
+<table>
+<tr><th>Платформа</th><th>LLM</th><th>Тип</th><th>Комментарий</th></tr>
+<tr><td><strong>Just AI</strong></td><td>Vendor-agnostic</td><td>Enterprise</td><td>30+ коннекторов, on-prem</td></tr>
+<tr><td><strong>Yandex AI Studio</strong></td><td>YandexGPT</td><td>Экосистемная</td><td>No-code, RAG, Vision OCR</td></tr>
+<tr><td><strong>Nodul</strong></td><td>Рос. + заруб.</td><td>PLG (SMB)</td><td>На базе n8n, ближайший аналог</td></tr>
+<tr><td><strong>Veai</strong></td><td>Свои</td><td>Dev-tools</td><td>400M руб. инвестиций, код-агенты</td></tr>
+</table>
+
+<h3>2.3 Позиционирование AI Agent Factory</h3>
+
+<div class="highlight-box">
+<strong>Мы НЕ платформа</strong> (клиент не строит сам) и <strong>НЕ агентство</strong> (не делаем вручную за $50-200K).<br>
+<strong>Мы = автоматизированная фабрика.</strong> AI строит AI. Стоимость в 10x ниже агентства, скорость в 10x выше.
+</div>
+
+<table>
+<tr><th>Параметр</th><th>Relevance AI</th><th>Агентство</th><th>AI Agent Factory</th></tr>
+<tr><td>Кто строит</td><td>Клиент сам</td><td>Люди</td><td><strong>AI-агенты</strong></td></tr>
+<tr><td>Время</td><td>Часы-дни</td><td>Недели</td><td><strong>1-4 часа</strong></td></tr>
+<tr><td>Стоимость</td><td>$19-234/мес + время</td><td>$20-200K</td><td><strong>$1-5K + подписка</strong></td></tr>
+<tr><td>Нужны навыки</td><td>Средние</td><td>Нет</td><td><strong>Нет</strong></td></tr>
+<tr><td>Самообучение</td><td>Нет</td><td>Нет</td><td><strong>Да (Справочная)</strong></td></tr>
+</table>
+
+<div class="verdict">
+  <div class="verdict-title">ВЕРДИКТ: ПОЗИЦИОНИРОВАНИЕ</div>
+  <p><strong>Ниша свободна, но хрупка.</strong> CrewAI и Dify могут добавить auto-build за 6-12 месяцев. Yandex/Сбер могут задавить масштабом на РФ-рынке. Наш moat — <strong>Справочная (knowledge base)</strong>: каждый проект обогащает базу, через 50 проектов конкуренты не смогут повторить без тех же 50 проектов.</p>
+  <p><strong>Рекомендация:</strong> Быстрый старт + накопление данных. Кто первый наберёт 50 проектов — тот строит moat.</p>
+</div>
+
+</div>
+
+<!-- 3. ЦЕЛЕВАЯ АУДИТОРИЯ -->
+<div class="content page-break">
+
+<h2>3. Целевая аудитория</h2>
+
+<h3>3.1 Три портрета клиента</h3>
+
+<div class="highlight-box">
+<h4 style="color:#2d1b69">ICP #1: Растущий e-commerce / SaaS (приоритет)</h4>
+<p><strong>Кто:</strong> CEO/COO, 10-100 сотрудников, $500K-10M выручка</p>
+<p><strong>Боль:</strong> Не хватает рук на support + sales. При росте трафика теряют лиды.</p>
+<p><strong>Бюджет:</strong> $500-3,000/мес. Ожидание: результат за 1-2 недели.</p>
+<p><strong>Метрика:</strong> Снизить cost per ticket с $6-8 до $0.5-1, рост конверсии 15-30%.</p>
+</div>
+
+<div class="two-col">
+<div class="highlight-box">
+<h4 style="color:#2d1b69">ICP #2: Локальный бизнес</h4>
+<p><strong>Кто:</strong> Собственник клиники, салона, автосервиса. 5-50 сотрудников.</p>
+<p><strong>Боль:</strong> Пропускают звонки, нет 24/7, клиенты уходят.</p>
+<p><strong>Бюджет:</strong> $200-1,000/мес. "Просто подключите и работайте."</p>
+</div>
+<div class="highlight-box">
+<h4 style="color:#2d1b69">ICP #3: Агентства / интеграторы</h4>
+<p><strong>Кто:</strong> Digital-агентство, 3-20 человек.</p>
+<p><strong>Боль:</strong> Клиенты просят AI-агентов, строить с нуля дорого.</p>
+<p><strong>Бюджет:</strong> $1-5K/мес (перепродают с наценкой).</p>
+</div>
+</div>
+
+<h3>3.2 Психология покупателя</h3>
+
+<p><strong>Пять страхов CEO (от сильного к слабому):</strong></p>
+<table>
+<tr><th>#</th><th>Страх</th><th>% кого беспокоит</th></tr>
+<tr><td>1</td><td>«AI сделает мой бизнес безличным» — потеря аутентичности</td><td>65.5%</td></tr>
+<tr><td>2</td><td>«AI ответит клиенту чушь» — галлюцинации</td><td>~60%</td></tr>
+<tr><td>3</td><td>«Потеряю контроль над общением с клиентами»</td><td>50%</td></tr>
+<tr><td>4</td><td>«Переплачу за хайп без результата»</td><td>~45%</td></tr>
+<tr><td>5</td><td>«Конкуренты уже внедрили, а я отстаю» — FOMO</td><td>57%</td></tr>
+</table>
+
+<p><strong>Внутренний конфликт:</strong> Хочу автоматизировать → боюсь потерять "душу" бизнеса. Хочу быть современным → не понимаю технологию.</p>
+
+<p><strong>Как принимает решение:</strong></p>
+<ul>
+<li>83% времени проводит БЕЗ продавца (self-research)</li>
+<li>Доверяет людям, не брендам — личный бренд > логотип</li>
+<li>Покупает когда чувствует «этот человек уже прошёл путь»</li>
+<li>50% больше шансов купить при ощущении личной ценности</li>
+</ul>
+
+<div class="verdict">
+  <div class="verdict-title">ВЕРДИКТ: АУДИТОРИЯ</div>
+  <p><strong>Начинать с ICP #1 (e-commerce/SaaS support + sales).</strong> Максимум боли (5/5) + бюджет (4/5) + доступность (4/5). Агентства — на Phase 2 (мультипликатор: один партнёр = десятки клиентов). Локальный бизнес — маленький чек, нужен self-service, оставить на Phase 3.</p>
+  <p><strong>Контент должен снимать страхи, а не продавать.</strong> Не "купи нашего агента", а "вот как AI-агент обработал 847 обращений, вот 13% ошибок и что мы сделали".</p>
+</div>
+
+</div>
+
+<!-- 4. БИЗНЕС-МОДЕЛЬ -->
+<div class="content page-break">
+
+<h2>4. Бизнес-модель и unit-экономика</h2>
+
+<h3>4.1 Ценообразование</h3>
+
+<table>
+<tr><th>Tier</th><th>Setup</th><th>Подписка</th><th>Что входит</th></tr>
+<tr><td><strong>Starter</strong></td><td>$1,000</td><td>$300/мес</td><td>1 агент, 500 диалогов, email support</td></tr>
+<tr><td><strong>Growth</strong></td><td>$3,000</td><td>$1,000/мес</td><td>3 агента, 3000 диалогов, analytics</td></tr>
+<tr><td><strong>Scale</strong></td><td>$5,000</td><td>$2,000/мес</td><td>5+ агентов, unlimited, SLA</td></tr>
+<tr><td><strong>White-label</strong></td><td>$5,000</td><td>$1,500/мес + $200/agent</td><td>Для агентств, кастом брендинг</td></tr>
+</table>
+
+<h3>4.2 Себестоимость создания агента</h3>
+
+<table>
+<tr><th>Компонент</th><th>Стоимость</th></tr>
+<tr><td>LLM: Research фаза</td><td>$5-15</td></tr>
+<tr><td>LLM: Design + Build</td><td>$10-30</td></tr>
+<tr><td>LLM: Testing + Eval</td><td>$5-10</td></tr>
+<tr><td>Hosting: Railway</td><td>$5-20/мес</td></tr>
+<tr><td><strong>Итого setup</strong></td><td><strong>$20-55</strong></td></tr>
+<tr><td><strong>Итого running/мес</strong></td><td><strong>$7-25/мес</strong></td></tr>
+</table>
+
+<h3>4.3 Маржинальность и break-even</h3>
+
+<div class="two-col">
+<div class="stat-card">
+  <div class="num">82%</div>
+  <div class="label">Gross margin (Starter tier)<br>$3,770/год на клиента</div>
+</div>
+<div class="stat-card">
+  <div class="num">9:1 — 30:1</div>
+  <div class="label">LTV:CAC ratio<br>(benchmark: 3:1 минимум)</div>
+</div>
+</div>
+
+<table>
+<tr><th>Сценарий</th><th>Клиенты</th><th>MRR</th><th>Break-even</th></tr>
+<tr><td>Пессимистичный</td><td>3 Starter + 1 Growth</td><td>$1,900</td><td>Месяц 3-4</td></tr>
+<tr><td>Реалистичный</td><td>5 Starter + 3 Growth</td><td>$4,500</td><td>Месяц 2</td></tr>
+<tr><td>Оптимистичный</td><td>10 Starter + 5 Growth + 2 Scale</td><td>$12,000</td><td>Месяц 1</td></tr>
+</table>
+
+<p><strong>Ключевой инсайт:</strong> Setup fee покрывает CAC в первый месяц. Подписка — чистая маржа с месяца 2.</p>
+
+<div class="verdict verdict-yellow">
+  <div class="verdict-title">ВЕРДИКТ: ЭКОНОМИКА</div>
+  <p><strong>Unit-экономика выглядит отлично НА БУМАГЕ.</strong> 82% gross margin, LTV:CAC 9:1+ — значительно лучше SaaS-бенчмарков. Но все цифры — гипотезы. Критичные допущения, которые нужно доказать через PoC:</p>
+  <ul>
+    <li>Реальная себестоимость создания (гипотеза $20-55) — может быть выше при итерациях</li>
+    <li>Качество автогенерации достаточно для клиента (accuracy ≥85%)</li>
+    <li>Churn &lt;5%/мес — если агент плохой, клиент уйдёт быстро</li>
+  </ul>
+  <p><strong>Рекомендация:</strong> Начать с Outcome-based как эксперимент на 2-3 клиентах. Более сильное value proposition ("плати за результат"), но требует прозрачных метрик.</p>
+</div>
+
+</div>
+
+<!-- 5. ЛИЧНЫЙ БРЕНД И КОНТЕНТ -->
+<div class="content page-break">
+
+<h2>5. Личный бренд и контент</h2>
+
+<h3>5.1 Паттерны успеха лидеров</h3>
+
+<table>
+<tr><th>Паттерн</th><th>Примеры</th><th>Что значит для нас</th></tr>
+<tr><td><strong>P1: Founder = бренд</strong></td><td>Nate Herk: 0→650K за 9 мес. João: 7K→24K за 2 года. Sabrina: 1.4M cross-platform</td><td>Без лица — невидимка. Компании растут ЧЕРЕЗ личный бренд основателя</td></tr>
+<tr><td><strong>P2: Tutorial > Marketing</strong></td><td>Relevance AI: blog→landing→signup. Nate: видео = lead magnet</td><td>Покажи КАК → дай шаблон → конвертируй в платный продукт</td></tr>
+<tr><td><strong>P3: Build in public</strong></td><td>João: публикует impressions, revenue, failures. Flo: внутренние мемо</td><td>Честность = trust. Показывать процесс, цифры, ошибки</td></tr>
+<tr><td><strong>P4: Consistency > Virality</strong></td><td>Nate: 4-6 видео/нед. Matt Wolfe: 3/нед. Anti-пример: Flo — год тишины</td><td>3 поста/нед стабильно лучше чем 10 → месяц тишины</td></tr>
+<tr><td><strong>P5: Free resource = magnet</strong></td><td>Nate: n8n-шаблоны. Sabrina: база 1000+ viral hooks. Matt: FutureTools.io</td><td>Дать бесплатно ценное → подписка → платный продукт</td></tr>
+<tr><td><strong>P6: Batch production</strong></td><td>Sabrina: 1 день = 1 YouTube + 20 TikTok + newsletter</td><td>Один день продакшна = контент на неделю</td></tr>
+</table>
+
+<h3>5.2 Ошибки конкурентов</h3>
+
+<table>
+<tr><th>Ошибка</th><th>Кто допускает</th><th>Наша возможность</th></tr>
+<tr><td><strong>E1: Рерайт пресс-релизов</strong></td><td>90% RU AI Telegram-каналов</td><td>Добавлять свой опыт/тест</td></tr>
+<tr><td><strong>E2: AI-generated контент</strong></td><td>Массово (маркеры: "delve", "landscape")</td><td>80% AI efficiency, 20% human voice</td></tr>
+<tr><td><strong>E3: Хайп без use case</strong></td><td>"AI революция здесь!"</td><td>Конкретика с цифрами</td></tr>
+<tr><td><strong>E4: Вечный пилот</strong></td><td>40% проектов отменены к 02/2026</td><td>Production-метрики, включая failures</td></tr>
+<tr><td><strong>E5: Compound accuracy</strong></td><td>ВСЕ молчат (0.85^10 = 20%!)</td><td>Честно показать = мощный differentiator</td></tr>
+<tr><td><strong>E9: Company updates</strong></td><td>Relevance AI: "We're excited..."</td><td>Каждый update = tutorial</td></tr>
+</table>
+
+<h3>5.3 Стиль и формулы контента</h3>
+
+<div class="highlight-box">
+<h4 style="color:#2d1b69; margin-top:0">Архетип: Мастер + Исследователь</h4>
+<p><strong>Не гуру. Не коуч. Не инфобиз.</strong><br>
+Инженер, который строит AI-системы и показывает как это работает изнутри.</p>
+<p><strong>Как звучит:</strong> «Вот что я построил. Вот цифры. Вот что не сработало.»</p>
+<p><strong>Как НЕ звучит:</strong> «AI революция уже здесь и вы не можете это пропустить!!!»</p>
+</div>
+
+<p><strong>4 формулы контента:</strong></p>
+
+<table>
+<tr><th>Формула</th><th>Паттерн</th><th>Цель</th></tr>
+<tr><td><strong>Разрушение страха</strong></td><td>Назвать страх → Показать пример → Объяснить решение</td><td>Снять страх #1-2 (аутентичность, галлюцинации)</td></tr>
+<tr><td><strong>Build in public</strong></td><td>Что делаю → Что узнал/цифры → Что значит для бизнеса</td><td>Доверие через прозрачность</td></tr>
+<tr><td><strong>Антихайп</strong></td><td>Заблуждение → Реальность с цифрами → Что значит для тебя</td><td>Выделиться честностью</td></tr>
+<tr><td><strong>Деньги и цифры</strong></td><td>Задача → Сколько стоит сейчас → Сколько с AI → Экономия</td><td>Снять страх #4 (переплата)</td></tr>
+</table>
+
+<p><strong>Контент-микс:</strong></p>
+<ul>
+<li>40% — Build in public (процесс, цифры, 2-3/нед)</li>
+<li>20% — Разрушение мифов (1/нед)</li>
+<li>20% — Кейсы с цифрами (1/нед)</li>
+<li>15% — Образовательный (1/нед)</li>
+<li>5% — Личное (1-2/мес)</li>
+</ul>
+
+<h3>5.4 Незанятые ниши</h3>
+
+<table>
+<tr><th>Ниша</th><th>Почему свободна</th><th>Как занять</th></tr>
+<tr><td><strong>Build in public по-русски</strong></td><td>На западе стандарт, в РФ никто</td><td>Telegram + vc.ru, ежедневно</td></tr>
+<tr><td><strong>Кейсы в рублях</strong></td><td>Все кейсы в $, для РФ нерелевантно</td><td>«Клиника: 95K руб/мес экономия»</td></tr>
+<tr><td><strong>Compound accuracy</strong></td><td>Никто не показывает</td><td>Серия «Правда об AI-агентах»</td></tr>
+<tr><td><strong>Failure stories</strong></td><td>Все про успехи</td><td>«Почему первый агент сломался»</td></tr>
+<tr><td><strong>CEO-level контент</strong></td><td>Все пишут для технарей</td><td>Без кода, только ROI, сроки, риски</td></tr>
+</table>
+
+<div class="verdict verdict-green">
+  <div class="verdict-title">ВЕРДИКТ: БРЕНД И КОНТЕНТ</div>
+  <p><strong>Позиционирование "инженер, который строит в открытую" — самое сильное из возможных.</strong> Оно одновременно:</p>
+  <ul>
+    <li>Снимает страх #1 (аутентичность) — ты живой человек, не корпорация</li>
+    <li>Снимает страх #4 (переплата за хайп) — показываешь реальные цифры</li>
+    <li>Занимает пустую нишу (build in public по-русски в AI-агентах)</li>
+    <li>Создаёт trust через прозрачность (что работает, что нет)</li>
+  </ul>
+  <p><strong>Рекомендация:</strong> Telegram 4-5/нед + LinkedIn 2-3/нед. Один день продакшна (суббота). Формула Т-И-У (Тезис → История → Урок). Compound accuracy как signature тема.</p>
+</div>
+
+</div>
+
+<!-- 6. GO-TO-MARKET -->
+<div class="content page-break">
+
+<h2>6. Go-to-Market</h2>
+
+<h3>6.1 Roadmap: 0 → 10 → 100 клиентов</h3>
+
+<table>
+<tr><th>Период</th><th>Что</th><th>Цель</th></tr>
+<tr><td><strong>Дни 1-14</strong> (Pre-launch)</td><td>PoC на своём проекте, видео-кейс</td><td>Proof of work</td></tr>
+<tr><td><strong>Дни 15-30</strong> (Seed)</td><td>5 бесплатных агентов для партнёров</td><td>5 design partners + отзывы</td></tr>
+<tr><td><strong>Дни 31-60</strong> (Soft launch)</td><td>vc.ru/Хабр, LinkedIn, ProductHunt</td><td>3-5 платящих клиентов</td></tr>
+<tr><td><strong>Дни 61-90</strong> (Growth)</td><td>Партнёрства с агентствами, outreach</td><td>10+ клиентов, $5-10K MRR</td></tr>
+<tr><td><strong>Месяцы 4-6</strong> (PMF)</td><td>+Sales agent, +RAG, white-label</td><td>30-50 клиентов, $20-40K MRR</td></tr>
+<tr><td><strong>Месяцы 7-12</strong> (Scale)</td><td>Новые ниши, marketplace</td><td>100+ клиентов, $500K ARR</td></tr>
+</table>
+
+<h3>6.2 Каналы привлечения</h3>
+
+<table>
+<tr><th>Канал</th><th>CAC</th><th>Когда</th><th>Приоритет</th></tr>
+<tr><td>Нетворк + бесплатный PoC</td><td>$0</td><td>Неделя 1</td><td>P1</td></tr>
+<tr><td>vc.ru / Хабр (статьи)</td><td>$0</td><td>Неделя 3-4</td><td>P1</td></tr>
+<tr><td>ProductHunt launch</td><td>$0-100</td><td>Неделя 4-6</td><td>P1</td></tr>
+<tr><td>Telegram AI-каналы</td><td>$0-200</td><td>Постоянно</td><td>P1</td></tr>
+<tr><td>LinkedIn outreach</td><td>$200-400</td><td>Месяц 2</td><td>P2</td></tr>
+<tr><td>Партнёрства с агентствами</td><td>$0-100</td><td>Месяц 2-3</td><td>P1</td></tr>
+<tr><td>AppSumo lifetime deal</td><td>Rev share</td><td>Месяц 3</td><td>P2</td></tr>
+</table>
+
+<h3>6.3 Техническая валидация (PoC за 2 недели)</h3>
+
+<table>
+<tr><th>Гипотеза</th><th>Критерий успеха</th></tr>
+<tr><td>AI создаёт рабочего support-агента</td><td>70%+ типичных вопросов</td></tr>
+<tr><td>Время создания</td><td>≤ 4 часа</td></tr>
+<tr><td>Себестоимость</td><td>≤ $55</td></tr>
+<tr><td>Качество ответов</td><td>Accuracy ≥ 85%, hallucination &lt; 5%</td></tr>
+<tr><td>Стабильность</td><td>Uptime 99%+, latency &lt; 3 сек</td></tr>
+</table>
+
+<div class="verdict">
+  <div class="verdict-title">ВЕРДИКТ: GTM</div>
+  <p><strong>Стратегия "контент-first" правильная.</strong> Все лидеры (Nate, João, Sabrina, Relevance AI) выросли через контент и комьюнити, не через рекламу или cold outreach. Паттерн: tutorial → free resource → paid product.</p>
+  <p><strong>Но PoC — блокер.</strong> Без работающего агента нечего показывать в контенте. PoC (2 недели) → первый кейс → статья на vc.ru → запуск.</p>
+  <p><strong>Рекомендация:</strong> Параллельно: (1) PoC — 2 недели, (2) контент — build in public про процесс создания PoC. Не ждать готового продукта, чтобы начать контент.</p>
+</div>
+
+</div>
+
+<!-- 7. РЕШЕНИЯ -->
+<div class="content page-break">
+
+<h2>7. Решения, которые нужно принять</h2>
+
+<p>На основе всего ресерча — список решений, ранжированных по срочности. Каждое решение содержит мою рекомендацию.</p>
+
+<div class="decision-box">
+  <div class="q">Решение 1: Что делать ПЕРВЫМ — продукт или бренд?</div>
+  <div class="a"><strong>Рекомендация: параллельно.</strong> PoC (2 недели) + build in public про процесс. Контент о том, КАК строишь фабрику = и бренд, и валидация одновременно. Не нужно выбирать.</div>
+</div>
+
+<div class="decision-box">
+  <div class="q">Решение 2: Какая ниша первая?</div>
+  <div class="a"><strong>Рекомендация: E-commerce/SaaS support.</strong> Максимум боли (5/5), бюджет (4/5), доступность (4/5). Один тип агента — support. Один сегмент. Не распыляться.</div>
+</div>
+
+<div class="decision-box">
+  <div class="q">Решение 3: Рынок — РФ или глобальный?</div>
+  <div class="a"><strong>Рекомендация: РФ для бренда, глобальный для продукта.</strong> Build in public на русском (незанятая ниша). Продукт — на английском (больше рынок). Pricing в USD. Vc.ru + Telegram для бренда, ProductHunt + LinkedIn для продукта.</div>
+</div>
+
+<div class="decision-box">
+  <div class="q">Решение 4: Pricing — подписка или outcome-based?</div>
+  <div class="a"><strong>Рекомендация: подписка как основа, outcome-based как эксперимент.</strong> Setup $1-3K + $300-1K/мес — предсказуемый доход. Параллельно тестировать outcome-based ($0.50-2 per ticket) на 2-3 клиентах. Если работает — переходить.</div>
+</div>
+
+<div class="decision-box">
+  <div class="q">Решение 5: Какие каналы контента запустить первыми?</div>
+  <div class="a"><strong>Рекомендация: Telegram (4-5/нед) + LinkedIn (2-3/нед).</strong> Telegram для RU-аудитории (бизнес-язык, build in public). LinkedIn для EN + B2B. YouTube — с месяца 2 (1-2 видео/мес). Один день продакшна в неделю.</div>
+</div>
+
+<div class="decision-box">
+  <div class="q">Решение 6: White-label для агентств — когда?</div>
+  <div class="a"><strong>Рекомендация: Phase 2 (месяц 4-6).</strong> Сначала доказать качество на прямых клиентах. Агентства — мультипликатор, но предъявляют высокие требования к качеству. Без 10+ успешных проектов рано.</div>
+</div>
+
+<div class="decision-box">
+  <div class="q">Решение 7: Что является signature-контентом (differentiator)?</div>
+  <div class="a"><strong>Рекомендация: "Честная математика AI".</strong> Compound accuracy (0.85^10 = 20%) — никто не говорит об этом. Серия "Правда об AI-агентах" + failure stories + рублёвые кейсы. Позиция антихайпа = незанятая ниша.</div>
+</div>
+
+<div class="decision-box">
+  <div class="q">Решение 8: Custdev — сколько и когда?</div>
+  <div class="a"><strong>Рекомендация: 5 интервью параллельно с PoC.</strong> По Mom Test. Фокус на ICP #1 (e-commerce 10-100 чел). Telegram-чаты предпринимателей + LinkedIn DM. 15 минут, 13 вопросов из документа TARGET-AUDIENCE.</div>
+</div>
+
+<h3>Порядок действий (первые 30 дней)</h3>
+
+<table>
+<tr><th>Неделя</th><th>Продукт</th><th>Бренд</th></tr>
+<tr><td><strong>1</strong></td><td>PoC: выбрать e-commerce, собрать FAQ</td><td>Telegram-канал: первый пост "Строю фабрику AI-агентов"</td></tr>
+<tr><td><strong>2</strong></td><td>PoC: собрать агента, eval</td><td>Build in public: процесс, цифры, скриншоты</td></tr>
+<tr><td><strong>3</strong></td><td>Автоматизация pipeline, замеры</td><td>Статья на vc.ru + 5 custdev-интервью</td></tr>
+<tr><td><strong>4</strong></td><td>Лендинг, pricing page</td><td>Предложить 5 design partners</td></tr>
+</table>
+
+</div>
+
+<!-- 8. КАНАЛЫ МОНИТОРИНГА -->
+<div class="content page-break">
+
+<h2>8. Каналы мониторинга</h2>
+
+<p>Конкурентная разведка — постоянный процесс. Ниже — минимальный набор каналов.</p>
+
+<h4>Обязательный мониторинг (еженедельно)</h4>
+<table>
+<tr><th>Что</th><th>Где</th><th>Зачем</th></tr>
+<tr><td>Changelogs конкурентов</td><td>Relevance AI, CrewAI, Lindy, Dify</td><td>Новые фичи, угрозы</td></tr>
+<tr><td>Founder Twitter/X</td><td>@florentcrivello, @joaomdmoura</td><td>Стратегия, тренды</td></tr>
+<tr><td>YouTube AI-каналы</td><td>Nate Herk, Jack Roberts, Matt Wolfe</td><td>Формат, что залетает</td></tr>
+<tr><td>ProductHunt (AI Agents)</td><td>producthunt.com</td><td>Новые конкуренты</td></tr>
+</table>
+
+<h4>Фоновый мониторинг (2-3 раза/нед)</h4>
+<table>
+<tr><th>Что</th><th>Где</th><th>Зачем</th></tr>
+<tr><td>Telegram AI-каналы</td><td>Всё об AI, Трансформер, AI News</td><td>Что волнует ЦА</td></tr>
+<tr><td>Reddit</td><td>r/artificial, r/ClaudeAI, r/SaaS</td><td>Боли пользователей</td></tr>
+<tr><td>LinkedIn (AI agents)</td><td>Поиск по ключевым словам</td><td>Кейсы конкурентов</td></tr>
+</table>
+
+<h4>6 founder-брендов за которыми следить</h4>
+<table>
+<tr><th>Кто</th><th>Компания</th><th>Что красть</th></tr>
+<tr><td>Flo Crivello</td><td>Lindy AI ($28.5M)</td><td>Глубина мысли, эссе</td></tr>
+<tr><td>João Moura</td><td>CrewAI (4K stars)</td><td>Build in public, open-source</td></tr>
+<tr><td>Nate Herk</td><td>n8n educator (650K)</td><td>Позиция "не-технарь"</td></tr>
+<tr><td>Sabrina Ramonov</td><td>Blotato (1.4M cross)</td><td>Batch production, серии</td></tr>
+<tr><td>Matt Wolfe</td><td>FutureTools (890K)</td><td>Consistency, SEO-трафик</td></tr>
+<tr><td>Daniel Vassilev</td><td>Relevance AI ($42M)</td><td>Tutorial-driven marketing</td></tr>
+</table>
+
+<div class="footer">
+  <p>AI Agent Factory — Стратегический ресерч · Апрель 2026</p>
+  <p>Аналитик: Claude (Opus 4.6) · 7 исследовательских документов · 15+ конкурентов · 6 founder-брендов</p>
+  <p>Все данные требуют валидации через PoC и custdev</p>
+</div>
+
+</div>
+
+</body>
+</html>
