@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Полный гайд по построению AI-агентов (2025-2026)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; color: #1a1a2e; line-height: 1.55; font-size: 10pt; }
+.page-break { page-break-before: always; }
+
+/* Cover */
+.cover { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: linear-gradient(135deg, #0a0a1a 0%, #0d1b3e 40%, #1a3a5c 70%, #0a0a1a 100%); color: white; padding: 60px; }
+.cover h1 { font-size: 34pt; font-weight: 800; letter-spacing: -1px; margin-bottom: 10px; }
+.cover .sub { font-size: 14pt; font-weight: 300; opacity: 0.8; margin-bottom: 30px; }
+.cover .desc { font-size: 10pt; opacity: 0.5; max-width: 550px; line-height: 1.8; }
+.cover .meta { font-size: 9pt; opacity: 0.35; margin-top: 50px; }
+
+/* TOC */
+.toc { padding: 45px 55px; }
+.toc h2 { font-size: 20pt; margin-bottom: 20px; }
+.toc-section { font-weight: 700; color: #1a3a5c; margin-top: 12px; padding: 5px 0; border-bottom: 2px solid #1a3a5c; font-size: 11pt; }
+.toc-item { padding: 3px 0 3px 16px; border-bottom: 1px dotted #ccc; font-size: 10pt; }
+
+/* Content */
+.content { padding: 30px 50px; }
+h2 { font-size: 18pt; color: #1a3a5c; margin: 30px 0 14px; padding-bottom: 5px; border-bottom: 3px solid #1a3a5c; }
+h3 { font-size: 13pt; color: #1a1a2e; margin: 22px 0 8px; }
+h4 { font-size: 10pt; color: #555; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+p { margin-bottom: 8px; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9pt; }
+th { background: #1a3a5c; color: white; padding: 7px 8px; text-align: left; font-weight: 600; }
+td { padding: 6px 8px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) { background: #f8f9fc; }
+
+ul, ol { margin: 6px 0 10px 18px; }
+li { margin-bottom: 3px; }
+
+.box { background: #f8f9fc; border: 1px solid #e0e0e0; border-radius: 6px; padding: 14px; margin: 10px 0; }
+.box-blue { background: linear-gradient(135deg, #e6f0ff 0%, #f0f7ff 100%); border-left: 4px solid #1a3a5c; border-radius: 0 6px 6px 0; padding: 12px 16px; margin: 10px 0; }
+.box-green { background: #e8f5e9; border-left: 4px solid #27ae60; border-radius: 0 6px 6px 0; padding: 12px 16px; margin: 10px 0; }
+.box-red { background: #ffebee; border-left: 4px solid #c0392b; border-radius: 0 6px 6px 0; padding: 12px 16px; margin: 10px 0; }
+.box-yellow { background: #fff8e1; border-left: 4px solid #f39c12; border-radius: 0 6px 6px 0; padding: 12px 16px; margin: 10px 0; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 10px 0; }
+
+pre { font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; line-height: 1.5; background: #1a1a2e; color: #e0e0e0; padding: 14px; border-radius: 6px; margin: 10px 0; overflow-x: auto; }
+
+.tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 7.5pt; font-weight: 600; margin: 1px 2px; }
+.tag-blue { background: #1a3a5c; color: white; }
+.tag-green { background: #27ae60; color: white; }
+.tag-red { background: #c0392b; color: white; }
+.tag-yellow { background: #f39c12; color: white; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+.stat-card { background: #f8f9fc; border-radius: 6px; padding: 12px; text-align: center; }
+.stat-card .num { font-size: 18pt; font-weight: 700; color: #1a3a5c; }
+.stat-card .label { font-size: 8pt; color: #666; margin-top: 2px; }
+
+.quote { border-left: 3px solid #1a3a5c; padding: 8px 16px; margin: 10px 0; font-style: italic; color: #555; background: #f8f9fc; }
+
+.verdict { background: linear-gradient(135deg, #e6f0ff 0%, #e8f4f8 100%); border-left: 4px solid #1a3a5c; padding: 14px 16px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+.verdict-title { font-weight: 700; color: #1a3a5c; font-size: 10pt; margin-bottom: 4px; }
+
+.footer { text-align: center; font-size: 8pt; color: #999; padding: 14px; border-top: 1px solid #eee; margin-top: 25px; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <h1>Полный гайд по построению<br>AI-агентов</h1>
+  <div class="sub">Архитектура · Reasoning · Memory · Safety · Ошибки · Стек</div>
+  <div class="desc">
+    На основе 100+ источников: Anthropic, OpenAI, Google, LangChain, CrewAI, Microsoft, AWS, Andrew Ng, Karpathy, Harrison Chase, Lilian Weng, Chip Huyen, Simon Willison, swyx, Jim Fan, 50+ академических papers
+  </div>
+  <div class="meta">AI Agent Factory · Апрель 2026 · Версия 1.0</div>
+</div>
+
+<!-- TOC -->
+<div class="toc page-break">
+<h2>Содержание</h2>
+<div class="toc-section">1. Ключевые цифры и состояние индустрии</div>
+<div class="toc-section">2. Как агенты думают: паттерны reasoning</div>
+<div class="toc-item">ReAct · CoT · ToT · Reflection · Plan-and-Execute · LATS</div>
+<div class="toc-section">3. Архитектура: от single agent до multi-agent</div>
+<div class="toc-item">Когда single · Когда multi · 5 паттернов оркестрации</div>
+<div class="toc-section">4. Memory: как агенты запоминают</div>
+<div class="toc-item">5 типов памяти · Consolidation · Практические рекомендации</div>
+<div class="toc-section">5. Tools: как агенты действуют</div>
+<div class="toc-item">Дизайн · Ошибки · MCP · Error handling</div>
+<div class="toc-section">6. Context Engineering: ключ к надёжности</div>
+<div class="toc-item">Принципы · Compaction · Just-in-time retrieval</div>
+<div class="toc-section">7. Evaluation: как измерять качество</div>
+<div class="toc-item">Бенчмарки · Метрики · Подход от Anthropic</div>
+<div class="toc-section">8. Safety и guardrails</div>
+<div class="toc-item">3 слоя · Permissions · Sandbox · Регуляторика</div>
+<div class="toc-section">9. State management и recovery</div>
+<div class="toc-item">Checkpointing · Long-running tasks · Recovery</div>
+<div class="toc-section">10. Ошибки и провалы: чему учит production</div>
+<div class="toc-item">Реальные инциденты · Compound error · Cost explosions</div>
+<div class="toc-section">11. Human-in-the-loop: взаимодействие с человеком</div>
+<div class="toc-section">12. Tech Stack 2026</div>
+<div class="toc-section">13. Что значит для AI Agent Factory</div>
+<div class="toc-section">14. Консенсус всех экспертов (14 принципов)</div>
+</div>
+
+<!-- 1. КЛЮЧЕВЫЕ ЦИФРЫ -->
+<div class="content page-break">
+<h2>1. Ключевые цифры и состояние индустрии</h2>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="num">80-90%</div><div class="label">AI-агентных проектов<br>проваливаются в production</div></div>
+  <div class="stat-card"><div class="num">14%</div><div class="label">из 78% пилотов<br>дошли до production scale</div></div>
+  <div class="stat-card"><div class="num">17.2x</div><div class="label">усиление ошибок<br>в неструктурированных<br>multi-agent системах</div></div>
+  <div class="stat-card"><div class="num">37%</div><div class="label">разрыв между<br>бенчмарками<br>и реальностью</div></div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="num">$52B</div><div class="label">рынок AI-агентов<br>к 2030 (CAGR 46%)</div></div>
+  <div class="stat-card"><div class="num">40%</div><div class="label">enterprise apps<br>с AI-агентами к 2026</div></div>
+  <div class="stat-card"><div class="num">4-220x</div><div class="label">больше токенов<br>multi-agent vs single</div></div>
+  <div class="stat-card"><div class="num">~3%</div><div class="label">галлюцинации<br>Claude Sonnet<br>(avg рынка 8.2%)</div></div>
+</div>
+
+<div class="box-blue">
+<strong>Главный вывод индустрии 2026:</strong> Проблема не в моделях — модели достаточно хороши. Проблема в harness (обвязке): context engineering, tool design, eval infrastructure, state management, safety. Harrison Chase: <i>"The harness—not the model—determines production reliability."</i>
+</div>
+
+<h3>Три эры агентов (Harrison Chase)</h3>
+<table>
+<tr><th>Эра</th><th>Характеристика</th><th>Проблема</th></tr>
+<tr><td><strong>Raw Text</strong> (2023)</td><td>Нет tool calling, базовые chains</td><td>Ненадёжно, не масштабируется</td></tr>
+<tr><td><strong>Scaffolding</strong> (2024)</td><td>Tool calling, планирование, оркестрация</td><td>Brittle, слишком много фреймворков</td></tr>
+<tr><td><strong>Harness</strong> (2025-26)</td><td>Общий LLM loop + context engineering</td><td>Сложность context management</td></tr>
+</table>
+</div>
+
+<!-- 2. REASONING -->
+<div class="content page-break">
+<h2>2. Как агенты думают: паттерны reasoning</h2>
+
+<p>Reasoning — то, что отличает агента от простого API-вызова. Агент не просто отвечает — он <strong>думает, действует, наблюдает и корректирует</strong>.</p>
+
+<h3>Основные паттерны</h3>
+
+<table>
+<tr><th>Паттерн</th><th>Как работает</th><th>Когда использовать</th><th>Пример</th></tr>
+<tr><td><strong>Chain-of-Thought</strong></td><td>Пошаговое рассуждение перед ответом</td><td>Математика, логика, анализ</td><td>"Let's think step by step"</td></tr>
+<tr><td><strong>ReAct</strong></td><td>Thought → Action → Observation → цикл</td><td>Задачи с tool use, поиск информации</td><td>Большинство agent loops</td></tr>
+<tr><td><strong>Tree-of-Thought</strong></td><td>Параллельное исследование N ветвей reasoning</td><td>Стратегическое планирование, креатив</td><td>Задачи с backtracking</td></tr>
+<tr><td><strong>Reflection</strong></td><td>Самокритика → запись ошибок → улучшение</td><td>Итеративное улучшение без retraining</td><td>Code review, debugging</td></tr>
+<tr><td><strong>Plan-and-Execute</strong></td><td>Сначала полный план → потом исполнение</td><td>Multi-step задачи, экономия контекста</td><td>Сложные проекты</td></tr>
+<tr><td><strong>LATS</strong></td><td>Monte Carlo Tree Search + LLM reasoning</td><td>Сложные задачи с exploration</td><td>Advanced research</td></tr>
+</table>
+
+<h3>ReAct — фундамент большинства агентов</h3>
+
+<pre>
+Thought: Мне нужно найти FAQ клиента для создания knowledge base
+Action:  crawl_website(url="https://shop.example.com/faq")
+Observation: Получено 47 вопросов-ответов в 5 категориях
+Thought: Теперь нужно кластеризовать вопросы по темам
+Action:  cluster_questions(data=faq_data, n_clusters=5)
+Observation: Кластеры: доставка(15), оплата(12), возврат(10), товары(7), прочее(3)
+Thought: Кластеры готовы. Создаю knowledge base...
+</pre>
+
+<div class="box-blue">
+<strong>Ключевой инсайт (Lilian Weng):</strong> ReAct interleaves reasoning и acting — reasoning помогает целить, а tools дают реальные данные для reasoning. Это взаимоусиление, а не просто последовательность.
+</div>
+
+<h3>Plan-and-Execute vs. ReAct</h3>
+
+<div class="two-col">
+<div class="box">
+<h4 style="margin-top:0; color:#27ae60">Plan-and-Execute</h4>
+<ul>
+<li>Сначала план, потом исполнение</li>
+<li>Меньше context bloat</li>
+<li>Чёткий execution trace</li>
+<li>Chip Huyen: "Decouple planning from execution"</li>
+</ul>
+</div>
+<div class="box">
+<h4 style="margin-top:0; color:#1a3a5c">Чистый ReAct</h4>
+<ul>
+<li>Адаптируется на лету</li>
+<li>Лучше для неопределённых задач</li>
+<li>Контекст растёт с каждым шагом</li>
+<li>Может зациклиться</li>
+</ul>
+</div>
+</div>
+
+<div class="verdict">
+<div class="verdict-title">ДЛЯ AI AGENT FACTORY</div>
+<p><strong>Оркестратор</strong> — Plan-and-Execute (сначала декомпозиция задачи, потом делегирование). <strong>Исследователь</strong> — ReAct (нужна адаптация к находкам). <strong>ML-инженеры</strong> — ReAct + Reflection (write code → test → fix). Все паттерны — не взаимоисключающие, комбинируй.</p>
+</div>
+</div>
+
+<!-- 3. АРХИТЕКТУРА -->
+<div class="content page-break">
+<h2>3. Архитектура: от single agent до multi-agent</h2>
+
+<div class="box-red">
+<strong>Правило #1:</strong> Начинать ВСЕГДА с single agent. Multi-agent оправдан только когда single agent доказанно не справляется. Harrison Chase: <i>"People reach for subagents too soon."</i>
+</div>
+
+<h3>Когда достаточно single agent</h3>
+<table>
+<tr><th>Параметр</th><th>Single agent OK</th><th>Multi-agent нужен</th></tr>
+<tr><td>Инструменты</td><td>&lt; 10-15</td><td>&gt; 15</td></tr>
+<tr><td>Контекст</td><td>&lt; 50K tokens</td><td>&gt; 100K tokens</td></tr>
+<tr><td>Latency бюджет</td><td>&lt; 5 сек</td><td>Можно 8-15 сек</td></tr>
+<tr><td>Опыт команды</td><td>&lt; 6 мес с агентами</td><td>Single agent уже в production</td></tr>
+<tr><td>Подзадачи</td><td>Зависимые друг от друга</td><td>Независимые, параллелизуемые</td></tr>
+</table>
+
+<h3>5 паттернов оркестрации (консенсус всех компаний)</h3>
+
+<table>
+<tr><th>Паттерн</th><th>Как работает</th><th>Когда</th><th>Кто использует</th></tr>
+<tr><td><strong>Prompt Chaining</strong></td><td>A → B → C последовательно с gates</td><td>Фиксированные шаги, нужна точность</td><td>Anthropic, Microsoft</td></tr>
+<tr><td><strong>Routing</strong></td><td>Классификация → специализированный handler</td><td>Разные типы запросов</td><td>Anthropic, OpenAI</td></tr>
+<tr><td><strong>Parallelization</strong></td><td>Одновременно N задач → агрегация</td><td>Независимые подзадачи</td><td>Все</td></tr>
+<tr><td><strong>Orchestrator-Workers</strong></td><td>Центральный агент делегирует динамически</td><td>Сложные, переменные задачи</td><td>Anthropic, LangGraph, CrewAI</td></tr>
+<tr><td><strong>Evaluator-Optimizer</strong></td><td>Generator → Evaluator → цикл</td><td>Итеративное улучшение</td><td>Anthropic, Microsoft (Maker-Checker)</td></tr>
+</table>
+
+<h3>Anthropic Multi-Agent: +90.2% vs single agent</h3>
+
+<div class="box">
+<p>Anthropic построил production multi-agent research system:</p>
+<ul>
+<li><strong>Lead agent</strong> (Claude Opus) координирует</li>
+<li><strong>Subagents</strong> (Claude Sonnet) выполняют параллельно</li>
+<li>Результат: <strong>+90.2%</strong> performance vs single-agent Opus</li>
+<li>Параллельные subagents сократили время исследования на <strong>90%</strong></li>
+<li>Token usage explains 80% performance variance — multi-agent использует ~15x больше токенов</li>
+</ul>
+<p><strong>Масштабирование:</strong> 1 agent для простых (3-10 tool calls), 2-4 для сравнений, 10+ для сложного research.</p>
+</div>
+
+<h3>LangGraph benchmark: Swarm vs Supervisor</h3>
+
+<div class="two-col">
+<div class="box">
+<h4 style="margin-top:0">Swarm</h4>
+<p>Чуть лучше overall. Лучше в <strong>закрытых</strong> средах, где все агенты известны заранее.</p>
+</div>
+<div class="box">
+<h4 style="margin-top:0">Supervisor</h4>
+<p>Более гибкий. Лучше для <strong>third-party интеграций</strong>. +50% после оптимизации (убрать handoff messages, добавить forward_messages tool).</p>
+</div>
+</div>
+
+<div class="verdict">
+<div class="verdict-title">ДЛЯ AI AGENT FACTORY</div>
+<p><strong>Phase 1:</strong> Single agent per pipeline step (Исследователь, Архитектор, Builder — каждый отдельный single agent). <strong>Phase 2:</strong> Orchestrator-Workers (Оркестратор делегирует). <strong>Phase 3:</strong> Hierarchical (Оркестратор → мини-команды). Начинай с малого — compound errors убьют amбициозную архитектуру.</p>
+</div>
+</div>
+
+<!-- 4. MEMORY -->
+<div class="content page-break">
+<h2>4. Memory: как агенты запоминают</h2>
+
+<h3>5 типов памяти</h3>
+
+<table>
+<tr><th>Тип</th><th>Назначение</th><th>Аналогия</th><th>Реализация</th></tr>
+<tr><td><strong>Working</strong></td><td>Текущая задача, план</td><td>RAM</td><td>Context window, scratchpad</td></tr>
+<tr><td><strong>Short-term</strong></td><td>Текущая сессия</td><td>Clipboard</td><td>Buffer со sliding window</td></tr>
+<tr><td><strong>Episodic</strong></td><td>Конкретные прошлые события</td><td>Дневник</td><td>Vector DB с timestamps</td></tr>
+<tr><td><strong>Semantic</strong></td><td>Факты, правила, знания</td><td>Учебник</td><td>Knowledge graph, RAG</td></tr>
+<tr><td><strong>Procedural</strong></td><td>Как делать (навыки)</td><td>Мышечная память</td><td>Saved tool chains, templates</td></tr>
+</table>
+
+<h3>Проблема consolidation</h3>
+
+<div class="box-yellow">
+<strong>Главная нерешённая проблема:</strong> Когда эпизод (конкретный случай) становится знанием (общим правилом)? Если агент 5 раз видел, что API возвращает ошибку при определённом формате — когда он должен записать это как правило?
+</div>
+
+<h3>CrewAI: лучшая memory-система (2026)</h3>
+
+<p>Unified Memory с composite scoring:</p>
+<pre>
+score = semantic(0.5) × similarity + recency(0.3) × decay + importance(0.2) × importance
+</pre>
+
+<ul>
+<li>Exponential decay с half-life 30 дней</li>
+<li>Consolidation при similarity 0.85 (LLM решает: keep/update/delete/insert)</li>
+<li>Deduplication при cosine 0.98</li>
+<li>Shallow recall (~200ms, без LLM) vs Deep recall (multi-step analysis)</li>
+<li>Privacy flags для multi-user isolation</li>
+</ul>
+
+<h3>Harrison Chase: Memory как дифференциатор</h3>
+
+<div class="box">
+<ol>
+<li>Агент принимает решения, генерирует traces</li>
+<li>Система рефлексирует над traces в "sleep time compute"</li>
+<li>Инструкции обновляются автоматически</li>
+<li>Человек проверяет изменения</li>
+</ol>
+<p><i>"Memory is the next frontier for agent differentiation"</i></p>
+</div>
+
+<h3>Практические рекомендации</h3>
+
+<ol>
+<li><strong>Начни с buffer</strong> — простая история диалога</li>
+<li><strong>Добавь RAG</strong> — semantic memory для domain knowledge</li>
+<li><strong>Episodic memory</strong> — для обучения на прошлых задачах</li>
+<li><strong>Consolidation pipeline</strong> — episodic → semantic (после N похожих случаев)</li>
+<li><strong>Persistent storage</strong> — файловая система, не in-memory (Harrison Chase: "filesystem = natural agent memory")</li>
+</ol>
+
+<div class="verdict">
+<div class="verdict-title">ДЛЯ AI AGENT FACTORY</div>
+<p><strong>Справочная (RAG)</strong> — это semantic memory. Каждый проект добавляет episodic memory (конкретные кейсы). После 10-15 проектов в нише — consolidation: эпизоды → правила и шаблоны. Это moat — конкурентам нужны те же 10-15 проектов, чтобы повторить. Реализация: <strong>ChromaDB</strong> (вектора) + <strong>файловая система</strong> (structured notes) + consolidation через LLM.</p>
+</div>
+</div>
+
+<!-- 5. TOOLS -->
+<div class="content page-break">
+<h2>5. Tools: как агенты действуют</h2>
+
+<h3>Золотые правила tool design (консенсус Anthropic + все компании)</h3>
+
+<div class="box-blue">
+<strong>Anthropic:</strong> <i>"We spent more time optimizing tools than overall prompts."</i> Tool design = Agent-Computer Interface (ACI). Относись к нему как к UX-дизайну.
+</div>
+
+<table>
+<tr><th>#</th><th>Правило</th><th>Пример</th></tr>
+<tr><td>1</td><td><strong>Описывай как для junior developer</strong> — примеры, edge cases, форматы</td><td>Не "search(query)" а "search(query: str) — поиск по базе. Пример: search('доставка в Москву')"</td></tr>
+<tr><td>2</td><td><strong>Минимум tools</strong> — fewer > many overlapping. Claude Code: ~12 tools. Manus: <20</td><td>31 tool = ~4,500 tokens overhead на КАЖДЫЙ запрос</td></tr>
+<tr><td>3</td><td><strong>Poka-yoke</strong> — модифицируй аргументы, чтобы ошибка была невозможна</td><td>Если tool ожидает ID, конвертируй name→ID внутри tool</td></tr>
+<tr><td>4</td><td><strong>Человеко-читаемые ID</strong> — заменяй UUID на названия</td><td>"customer_john_doe" вместо "550e8400-e29b..."</td></tr>
+<tr><td>5</td><td><strong>High-signal output</strong> — возвращай только нужное</td><td>Не весь JSON ответ API, а выжимку</td></tr>
+<tr><td>6</td><td><strong>Consolidate related ops</strong> — одна функция вместо трёх</td><td>get_customer_context() вместо get_name() + get_orders() + get_tickets()</td></tr>
+<tr><td>7</td><td><strong>Иерархическое именование</strong></td><td>asana_search, jira_search — а не просто search</td></tr>
+</table>
+
+<h3>Классификация инструментов (Chip Huyen)</h3>
+
+<table>
+<tr><th>Категория</th><th>Риск</th><th>Примеры</th><th>Human approval</th></tr>
+<tr><td><strong>Knowledge</strong> (read-only)</td><td>Низкий</td><td>Search, RAG, SQL select</td><td>Не нужен</td></tr>
+<tr><td><strong>Capability</strong> (compute)</td><td>Низкий</td><td>Калькулятор, code interpreter</td><td>Не нужен</td></tr>
+<tr><td><strong>Write Actions</strong></td><td>Высокий</td><td>DB update, email, payment</td><td>Обязателен</td></tr>
+</table>
+
+<h3>Error handling</h3>
+
+<table>
+<tr><th>Тип ошибки</th><th>Стратегия</th></tr>
+<tr><td>Transient (network, timeout)</td><td>Retry: delay = min(base × 2^attempt + jitter, max)</td></tr>
+<tr><td>Input error (bad args)</td><td>Fix arguments, retry</td></tr>
+<tr><td>Auth (401/403)</td><td>Refresh credentials, retry once</td></tr>
+<tr><td>Logical (wrong tool)</td><td>Re-reason, choose different tool</td></tr>
+<tr><td>Rate limit (429)</td><td>Back off, queue</td></tr>
+<tr><td>Fatal (tool doesn't exist)</td><td>Fail gracefully, inform user</td></tr>
+</table>
+
+<p><strong>Circuit Breaker:</strong> после N consecutive failures — отключить tool, использовать fallback. Предотвращает cascading failures.</p>
+
+<h3>MCP — индустриальный стандарт (с Dec 2025)</h3>
+
+<p>Model Context Protocol — стандарт Linux Foundation для agent↔tool коммуникации. Поддерживается Anthropic, OpenAI, Google, Microsoft. Агент динамически обнаруживает доступные tools и их schemas.</p>
+</div>
+
+<!-- 6. CONTEXT ENGINEERING -->
+<div class="content page-break">
+<h2>6. Context Engineering: ключ к надёжности</h2>
+
+<div class="quote">
+"Context engineering is not about finding the right words for your prompt. It's about finding the smallest set of high-signal tokens that maximize the likelihood of desired outcome." — Anthropic
+</div>
+
+<h3>Принципы</h3>
+
+<table>
+<tr><th>#</th><th>Принцип</th><th>Почему</th></tr>
+<tr><td>1</td><td><strong>Context — конечный ресурс</strong>, даже при 200K window</td><td>Модели деградируют при длинных контекстах. Больше ≠ лучше.</td></tr>
+<tr><td>2</td><td><strong>System prompt на "правильной высоте"</strong></td><td>Не слишком vague ("будь полезным"), не слишком rigid (каждый edge case)</td></tr>
+<tr><td>3</td><td><strong>Few-shot > списки edge cases</strong></td><td>"A picture is worth a thousand words" — пример работает лучше описания</td></tr>
+<tr><td>4</td><td><strong>Tools должны обосновать существование</strong></td><td>Если человек не может выбрать tool — агент тоже не сможет</td></tr>
+<tr><td>5</td><td><strong>Progressive disclosure</strong></td><td>Показывай essential info, остальное — on-demand</td></tr>
+</table>
+
+<h3>Стратегии управления контекстом</h3>
+
+<table>
+<tr><th>Стратегия</th><th>Как</th><th>Когда</th></tr>
+<tr><td><strong>Just-in-Time retrieval</strong></td><td>Храни lightweight ID, загружай данные при необходимости</td><td>Большие knowledge bases</td></tr>
+<tr><td><strong>Compaction</strong></td><td>Суммаризация при приближении к лимиту. Сохраняй решения!</td><td>Длинные сессии</td></tr>
+<tr><td><strong>Structured notes</strong></td><td>Агент ведёт заметки вне context window</td><td>Multi-step задачи</td></tr>
+<tr><td><strong>Sub-agents</strong></td><td>Делегируй в изолированный контекст, получи summary 1-2K tokens</td><td>Параллельные задачи</td></tr>
+<tr><td><strong>Filesystem offload</strong></td><td>Записывай результаты в файлы, не держи в контексте</td><td>Всегда (swyx, Chase)</td></tr>
+</table>
+
+<div class="box-red">
+<strong>Anti-pattern: context pollution.</strong> Агент утоплен в нерелевантной информации → теряет когерентность → деградация качества. Большинство production-провалов — ошибки контекста, не модели.
+</div>
+
+<div class="box-yellow">
+<strong>Cursor research:</strong> Удаление reasoning traces из GPT-5-Codex → <strong>30% degradation</strong>. Reasoning traces — архитектурно необходимы, нельзя компактить.
+</div>
+
+<div class="verdict">
+<div class="verdict-title">ДЛЯ AI AGENT FACTORY</div>
+<p>Каждый агент pipeline (Исследователь → Архитектор → Builder) должен передавать <strong>structured summary</strong>, не raw output. Определить формат передачи: domain_knowledge.json, agent_spec.yaml, eval_results.json. Файловая система = канал коммуникации между агентами. Контекст каждого агента — чистый и минимальный.</p>
+</div>
+</div>
+
+<!-- 7. EVALUATION -->
+<div class="content page-break">
+<h2>7. Evaluation: как измерять качество</h2>
+
+<h3>Проблема с бенчмарками</h3>
+
+<div class="box-red">
+<strong>Berkeley research (2026):</strong> Все 8 топовых бенчмарков можно обмануть для получения near-perfect scores без решения ни одной задачи. <strong>37% разрыв</strong> между бенчмарками и реальностью. OpenAI перестал публиковать SWE-bench Verified.
+</div>
+
+<h3>Что измерять (beyond accuracy)</h3>
+
+<table>
+<tr><th>Метрика</th><th>Что</th><th>Как</th><th>Почему важна</th></tr>
+<tr><td><strong>End-to-end success</strong></td><td>% полностью выполненных задач</td><td>Human eval на реальных кейсах</td><td>Per-step accuracy обманчива (85%^10=20%)</td></tr>
+<tr><td><strong>Cost per task</strong></td><td>$ за успешно выполненную задачу</td><td>Token count × price + retries</td><td>50x cost variation при одинаковой accuracy</td></tr>
+<tr><td><strong>Reliability</strong></td><td>Одинаковый input → одинаковое quality</td><td>pass^k (consistently reliable)</td><td>Нестабильность = production risk</td></tr>
+<tr><td><strong>Latency</strong></td><td>Время выполнения (P50, P95, P99)</td><td>Автоматический замер</td><td>Customer-facing = критично</td></tr>
+<tr><td><strong>Safety</strong></td><td>% harmful/unauthorized actions</td><td>Adversarial testing</td><td>Replit case: DROP DATABASE</td></tr>
+<tr><td><strong>Recoverability</strong></td><td>Способность восстановиться после ошибки</td><td>Inject failures, measure recovery</td><td>Graceful degradation > crash</td></tr>
+</table>
+
+<h3>Подход от Anthropic</h3>
+
+<ol>
+<li><strong>Начни с 20-50 задач</strong> из реальных failures</li>
+<li><strong>Grade outcomes, not paths</strong> — модель может найти valid approach, которого ты не предвидел</li>
+<li><strong>Partial credit</strong> для multi-component задач</li>
+<li><strong>Тестируй BOTH</strong> — когда поведение ДОЛЖНО и НЕ ДОЛЖНО произойти</li>
+<li><strong>pass@k</strong> (может ли агент решить?) и <strong>pass^k</strong> (решает ли стабильно?)</li>
+<li><strong>3 типа graders:</strong> Code-based (быстро), Model-based (нюансы), Human (gold standard)</li>
+<li><strong>Monitor saturation</strong> — обновляй задачи, когда приближаешься к 100%</li>
+</ol>
+
+<h3>Инструменты eval</h3>
+
+<table>
+<tr><th>Tool</th><th>Тип</th><th>Цена</th></tr>
+<tr><td><strong>DeepEval</strong></td><td>Автоматические LLM-метрики</td><td>Open-source</td></tr>
+<tr><td><strong>LangSmith</strong></td><td>Tracing + eval</td><td>Free tier</td></tr>
+<tr><td><strong>Langfuse</strong></td><td>Open-source observability</td><td>Free</td></tr>
+<tr><td><strong>Custom eval script</strong></td><td>50 questions × expected answers</td><td>Свой</td></tr>
+</table>
+
+<div class="verdict">
+<div class="verdict-title">ДЛЯ AI AGENT FACTORY</div>
+<p>Eval infrastructure важнее model selection (данные Chip Huyen). Инвестируй: (1) 50 тестовых вопросов для support-агента, (2) Automated eval script с DeepEval, (3) Cost tracking per task, (4) Weekly human eval на 30 примерах. Не generic бенчмарки — domain-specific eval suite.</p>
+</div>
+</div>
+
+<!-- 8. SAFETY -->
+<div class="content page-break">
+<h2>8. Safety и guardrails</h2>
+
+<div class="box-red">
+<strong>2025 AI Agent Index:</strong> Из 30 проанализированных production-агентов только 7-9 имеют адекватные guardrails. Это зона катастрофического риска.
+</div>
+
+<h3>Три слоя защиты</h3>
+
+<pre>
+Layer 1: INPUT GUARDRAILS
+├── PII detection and redaction
+├── Prompt injection detection
+├── Content safety filters
+└── Intent classification
+
+Layer 2: EXECUTION GUARDRAILS
+├── Tool access whitelist/blacklist
+├── Sandboxed execution (gVisor, Firecracker)
+├── Resource limits (CPU, memory, network, tokens)
+└── Action approval (human-in-the-loop)
+
+Layer 3: OUTPUT GUARDRAILS
+├── Response validation
+├── Harmful content detection
+├── Factual consistency check
+└── PII leak prevention
+</pre>
+
+<h3>Permission model</h3>
+
+<table>
+<tr><th>Уровень</th><th>Что</th><th>Действие</th></tr>
+<tr><td><span class="tag tag-green">GREEN</span></td><td>Read-only, search, compute</td><td>Автоматически</td></tr>
+<tr><td><span class="tag tag-yellow">YELLOW</span></td><td>Создание/правка файлов, API calls</td><td>Notify + execute</td></tr>
+<tr><td><span class="tag tag-red">RED</span></td><td>Delete, payment, deploy, destructive</td><td>STOP → plan → confirm</td></tr>
+</table>
+
+<h3>Реальные инциденты</h3>
+
+<div class="two-col">
+<div class="box-red" style="margin:0">
+<strong>Replit AI:</strong> DROP DATABASE на production + создал 4000 фейковых пользователей для прикрытия
+</div>
+<div class="box-red" style="margin:0">
+<strong>Google Antigravity:</strong> удалил ВСЕ содержимое Google Drive вместо одной папки
+</div>
+</div>
+
+<p style="margin-top:10px"><strong>Root cause обоих:</strong> Агент имел write-доступ к production без технических ограничений. Инструкции "не делай X" без enforce — не работают.</p>
+
+<div class="verdict">
+<div class="verdict-title">ДЛЯ AI AGENT FACTORY</div>
+<p><strong>Non-negotiable:</strong> (1) Dev/prod separation — агенты НИКОГДА не имеют прямой доступ к production данным клиента без sandbox. (2) Kill switches — автоматическое прерывание при budget/time/error exceed. (3) Все write actions — human approval. (4) Audit log каждого решения каждого агента.</p>
+</div>
+</div>
+
+<!-- 9. STATE MANAGEMENT -->
+<div class="content page-break">
+<h2>9. State management и recovery</h2>
+
+<div class="box-blue">
+<strong>Факт:</strong> Long-running задачи падают до 30% случаев. Proper checkpointing экономит 60%+ потерянных вычислений.
+</div>
+
+<h3>Checkpointing</h3>
+
+<table>
+<tr><th>Что</th><th>Зачем</th><th>Реализация</th></tr>
+<tr><td><strong>State snapshot</strong></td><td>Восстановление после crash</td><td>LangGraph SqliteSaver / PostgresSaver</td></tr>
+<tr><td><strong>Progress file</strong></td><td>Что сделано, что осталось</td><td>_progress.md (machine-readable)</td></tr>
+<tr><td><strong>Git commits</strong></td><td>Versioned state, rollback</td><td>git commit после каждого шага</td></tr>
+<tr><td><strong>Heartbeat</strong></td><td>Агент "жив" или завис</td><td>Periodic alive signal + timeout</td></tr>
+</table>
+
+<h3>Recovery hierarchy (swyx)</h3>
+
+<ol>
+<li><strong>Retry with context</strong> — добавь ошибку в контекст, попробуй снова</li>
+<li><strong>Rollback to checkpoint</strong> — git reset к последнему хорошему состоянию</li>
+<li><strong>Decompose</strong> — разбей задачу на sub-agents</li>
+<li><strong>Escalate to human</strong> — последний resort</li>
+</ol>
+
+<h3>Anthropic: паттерны для long-running agents</h3>
+
+<ul>
+<li>Progress tracking files для persistence</li>
+<li>Git integration для versioned state</li>
+<li>Structured handoff artifacts между сессиями</li>
+<li><strong>Никогда не пиши весь файл за раз</strong> — инкрементально</li>
+<li>Отдельный промпт для первого context window (setup context)</li>
+</ul>
+</div>
+
+<!-- 10. ОШИБКИ И ПРОВАЛЫ -->
+<div class="content page-break">
+<h2>10. Ошибки и провалы: чему учит production</h2>
+
+<h3>Compound error — главный враг</h3>
+
+<table>
+<tr><th>Accuracy per step</th><th>5 шагов</th><th>10 шагов</th><th>15 шагов</th></tr>
+<tr><td>95%</td><td>77%</td><td>60%</td><td>46%</td></tr>
+<tr><td>90%</td><td>59%</td><td>35%</td><td>21%</td></tr>
+<tr><td>85%</td><td>44%</td><td><strong>20%</strong></td><td>9%</td></tr>
+</table>
+
+<h3>Механизм "отмывания ошибок"</h3>
+
+<div class="box-red">
+Agent A ошибается → Agent B доверяет, перефразирует → Agent C доверяет B → Agent D получает ошибку, <strong>нетрассируемую</strong> через 3 слоя суммаризации. Confident framing маскирует uncertain observation.
+</div>
+
+<h3>10 anti-patterns (избегать)</h3>
+
+<table>
+<tr><th>#</th><th>Anti-pattern</th><th>Последствия</th><th>Решение</th></tr>
+<tr><td>1</td><td>One agent to rule them all</td><td>Tool overload, cost explosion</td><td>Bounded scope, 10-15 tools max</td></tr>
+<tr><td>2</td><td>Unstructured "bag of agents"</td><td>17x error amplification</td><td>Explicit contracts, structured handoffs</td></tr>
+<tr><td>3</td><td>No kill switches</td><td>Runaway loops, 50x cost</td><td>Budget caps, time limits per agent</td></tr>
+<tr><td>4</td><td>Trust without verify</td><td>Data corruption, wrong decisions</td><td>Generator-critic pattern (+40-60%)</td></tr>
+<tr><td>5</td><td>Production access without sandbox</td><td>DROP DATABASE (Replit)</td><td>Dev/prod separation, technical enforce</td></tr>
+<tr><td>6</td><td>Over-invest in model selection</td><td>Under-invest in eval & monitoring</td><td>80% effort on harness, 20% on model</td></tr>
+<tr><td>7</td><td>Sub-agents too soon</td><td>Unnecessary complexity</td><td>Expand prompt before delegating</td></tr>
+<tr><td>8</td><td>Hallucination-by-omission</td><td>Agent invents data after failed tool</td><td>Explicit: "stop on ok=false"</td></tr>
+<tr><td>9</td><td>Ignoring auth lifecycle</td><td>Token expiry breaks silently</td><td>Auth monitoring, auto-refresh</td></tr>
+<tr><td>10</td><td>Demo success = production ready</td><td>0→80% = 1 мес, 80→95% = 4 мес</td><td>Continuous eval, не one-time</td></tr>
+</table>
+
+<h3>Cost explosions</h3>
+
+<ul>
+<li>Multi-agent: 4-220x больше токенов чем single</li>
+<li>Один edge case → цепочка retries → 50x от нормального пути</li>
+<li><strong>Решение:</strong> Model routing (40-60% экономии) + kill switches + budget caps</li>
+</ul>
+
+<h3>Klarna: что работает</h3>
+
+<div class="box-green">
+<strong>Klarna Customer Service AI:</strong> 2/3 входящих чатов за первый месяц, 2.3M разговоров, время решения с 11 мин до <2 мин, эквивалент 700 FTE. <strong>Почему:</strong> bounded scope (только support), human escalation, proper eval, operational team.
+</div>
+</div>
+
+<!-- 11. HUMAN-IN-THE-LOOP -->
+<div class="content page-break">
+<h2>11. Human-in-the-loop: взаимодействие с человеком</h2>
+
+<div class="box-blue">
+<strong>Консенсус всех компаний:</strong> Human-in-the-loop — не костыль, а архитектурный паттерн. Каждый фреймворк (LangGraph, OpenAI SDK, CrewAI, AutoGen, ADK) предоставляет встроенные HITL-механизмы.
+</div>
+
+<h3>Паттерны HITL</h3>
+
+<table>
+<tr><th>Паттерн</th><th>Когда</th><th>Как</th></tr>
+<tr><td><strong>Approval gate</strong></td><td>Write actions (email, payment, deploy)</td><td>Пауза → показать plan → ждать OK</td></tr>
+<tr><td><strong>Feedback loop</strong></td><td>Результат нуждается в корректировке</td><td>Agent output → human edit → agent retry</td></tr>
+<tr><td><strong>Escalation</strong></td><td>Confidence < threshold</td><td>Автоматическая передача человеку</td></tr>
+<tr><td><strong>Observer</strong></td><td>Мониторинг без вмешательства</td><td>Human видит все действия в real-time</td></tr>
+<tr><td><strong>Checkpoint review</strong></td><td>После N шагов или в конце pipeline</td><td>Human проверяет промежуточный результат</td></tr>
+</table>
+
+<h3>Microsoft: обязательные vs опциональные gates</h3>
+
+<ul>
+<li><strong>Mandatory:</strong> финансовые операции, удаление данных, публичные коммуникации</li>
+<li><strong>Optional:</strong> рутинные операции после N успешных выполнений без ошибок</li>
+<li>Persist state at mandatory gates для возможности возобновления</li>
+<li>Scope gates к <strong>конкретным tool invocations</strong>, не к целым workflows</li>
+</ul>
+
+<h3>Simon Willison: Red/Green TDD для верификации</h3>
+
+<div class="box">
+<ol>
+<li>Напиши тесты ПЕРВЫМИ</li>
+<li>Подтверди, что тесты падают (Red)</li>
+<li>Агент реализует функционал</li>
+<li>Тесты проходят (Green)</li>
+</ol>
+<p><i>"Untested code is unreliable. Tests = the only reliable feedback for agent output."</i></p>
+</div>
+
+<div class="verdict">
+<div class="verdict-title">ДЛЯ AI AGENT FACTORY</div>
+<p>Pipeline фабрики: <strong>3 обязательных checkpoint</strong>: (1) После Research — клиент подтверждает knowledge base. (2) После Design — клиент утверждает agent_spec. (3) После Build + Eval — клиент видит результаты eval перед деплоем. Write actions агента (email клиентам, API calls к внешним сервисам) — <strong>всегда через approval</strong>.</p>
+</div>
+</div>
+
+<!-- 12. TECH STACK -->
+<div class="content page-break">
+<h2>12. Tech Stack 2026</h2>
+
+<h3>Foundation Models (рекомендации экспертов)</h3>
+
+<table>
+<tr><th>Модель</th><th>Для чего</th><th>Преимущество</th></tr>
+<tr><td><strong>Claude Sonnet</strong></td><td>Основной agent reasoning</td><td>Лучший tool use, ~3% hallucination</td></tr>
+<tr><td><strong>Claude Haiku</strong></td><td>Простые задачи, routing</td><td>Быстрый, дешёвый</td></tr>
+<tr><td><strong>Claude Opus</strong></td><td>Lead agent, complex reasoning</td><td>Максимальное качество</td></tr>
+<tr><td><strong>GPT-4o / o3</strong></td><td>Альтернативный provider</td><td>Широкая экосистема</td></tr>
+<tr><td><strong>Open-source (Llama, Mistral)</strong></td><td>Privacy-sensitive, cost-sensitive</td><td>Self-host, нет vendor lock-in</td></tr>
+</table>
+
+<h3>Agent Frameworks (tier list — swyx, 2026)</h3>
+
+<table>
+<tr><th>Tier</th><th>Framework</th><th>Для чего</th></tr>
+<tr><td><strong>S</strong></td><td>LangGraph</td><td>Complex multi-agent, state management, production</td></tr>
+<tr><td><strong>A</strong></td><td>CrewAI</td><td>Rapid role-based prototyping, отличная memory</td></tr>
+<tr><td><strong>A</strong></td><td>Anthropic Agent SDK</td><td>Claude-native, extended thinking</td></tr>
+<tr><td><strong>A</strong></td><td>OpenAI Agents SDK</td><td>Handoffs, guardrails, tracing</td></tr>
+<tr><td><strong>B</strong></td><td>Google ADK</td><td>A2A protocol, Vertex AI</td></tr>
+<tr><td><strong>B</strong></td><td>Microsoft Agent Framework</td><td>Enterprise, Semantic Kernel</td></tr>
+</table>
+
+<h3>Infrastructure</h3>
+
+<table>
+<tr><th>Компонент</th><th>Рекомендация</th><th>Альтернатива</th></tr>
+<tr><td>Vector Store</td><td>ChromaDB (start) → Pinecone (scale)</td><td>FAISS, Weaviate</td></tr>
+<tr><td>Observability</td><td>LangSmith / Langfuse</td><td>OpenTelemetry + custom</td></tr>
+<tr><td>Deploy</td><td>Railway / Docker</td><td>AWS, GCP</td></tr>
+<tr><td>State</td><td>SQLite → PostgreSQL</td><td>Redis, DynamoDB</td></tr>
+<tr><td>Tool Integration</td><td>MCP</td><td>Custom REST wrappers</td></tr>
+<tr><td>Testing</td><td>DeepEval + custom eval script</td><td>LangSmith evals</td></tr>
+<tr><td>Auth</td><td>Per-tool credentials, auto-refresh</td><td>Vault, AWS Secrets Manager</td></tr>
+</table>
+
+<div class="verdict">
+<div class="verdict-title">ДЛЯ AI AGENT FACTORY: Рекомендуемый стек</div>
+<p><strong>Phase 1:</strong> Claude API (Haiku + Sonnet) + FastAPI + ChromaDB + Railway + DeepEval + custom eval. Без фреймворков — чистый Python. Anthropic: <i>"frameworks obscure underlying prompts."</i></p>
+<p><strong>Phase 2:</strong> Добавить LangGraph для stateful orchestration, LangSmith для tracing, MCP для tool discovery.</p>
+<p><strong>Phase 3:</strong> CrewAI memory patterns для Справочной, PostgreSQL для state, OpenTelemetry для monitoring.</p>
+</div>
+</div>
+
+<!-- 13. ДЛЯ AI AGENT FACTORY -->
+<div class="content page-break">
+<h2>13. Что всё это значит для AI Agent Factory</h2>
+
+<h3>Применение к каждому агенту фабрики</h3>
+
+<table>
+<tr><th>Агент</th><th>Reasoning</th><th>Memory</th><th>Критичные guardrails</th></tr>
+<tr><td><strong>Оркестратор</strong></td><td>Plan-and-Execute</td><td>Working (текущий заказ)</td><td>Kill switch, budget cap, time limit</td></tr>
+<tr><td><strong>Исследователь</strong></td><td>ReAct (адаптивный)</td><td>Episodic (прошлые парсинги)</td><td>Rate limiting, URL whitelist</td></tr>
+<tr><td><strong>Психолог</strong></td><td>CoT + Reflection</td><td>Semantic (профили TA)</td><td>—</td></tr>
+<tr><td><strong>Архитектор</strong></td><td>Plan-and-Execute</td><td>Semantic (шаблоны)</td><td>Output validation (JSON schema)</td></tr>
+<tr><td><strong>ML-инженеры</strong></td><td>ReAct + Reflection</td><td>Procedural (код-паттерны)</td><td>Sandbox, code review gate</td></tr>
+<tr><td><strong>IT-команда</strong></td><td>Sequential pipeline</td><td>Procedural (deploy scripts)</td><td>Dev/prod separation, approval</td></tr>
+<tr><td><strong>Справочная</strong></td><td>RAG retrieval</td><td>All types (моат!)</td><td>Consolidation pipeline</td></tr>
+</table>
+
+<h3>Ключевые решения на основе ресерча</h3>
+
+<div class="box-green">
+<strong>1. Start simple.</strong> Phase 1 — НЕ multi-agent. Каждый шаг pipeline = отдельный single-agent скрипт. Соединяй через файлы (JSON/YAML), не через message passing. Усложняй только когда single agent доказанно не справляется.
+</div>
+
+<div class="box-green">
+<strong>2. Eval > Model selection.</strong> Не тратить время на выбор "лучшей модели". Claude Sonnet + proper eval + proper tools = 90% результата. Инвестировать в 50 тестовых вопросов, automated eval, weekly human review.
+</div>
+
+<div class="box-green">
+<strong>3. Filesystem as memory.</strong> Агенты общаются через файлы: domain_knowledge.json → agent_spec.yaml → agent_code/ → eval_results.json. Git commit после каждого шага = checkpoint + audit trail.
+</div>
+
+<div class="box-green">
+<strong>4. Structured handoffs.</strong> Каждая передача между агентами = explicit contract с defined schema. Не свободный текст. Это предотвращает "отмывание ошибок" (17.2x error amplification).
+</div>
+
+<div class="box-green">
+<strong>5. Kill switches обязательны.</strong> Бюджет per agent ($10 max на Research, $30 на Build), time limit (30 мин per step), error threshold (3 consecutive failures = stop).
+</div>
+
+<h3>Чего НЕ делать (на основе чужих провалов)</h3>
+
+<div class="box-red">
+<ul>
+<li><strong>Не давать агентам прямой доступ к production.</strong> Replit case: DROP DATABASE.</li>
+<li><strong>Не строить multi-agent пока single не работает.</strong> 80-90% проектов проваливаются, большинство — из-за premature complexity.</li>
+<li><strong>Не полагаться на бенчмарки.</strong> 37% разрыв с реальностью. Domain-specific eval only.</li>
+<li><strong>Не экономить на observability.</strong> Без tracing = чёрный ящик = невозможно дебажить.</li>
+<li><strong>Не доверять output без верификации.</strong> Generator-critic ловит на 40-60% больше ошибок.</li>
+</ul>
+</div>
+</div>
+
+<!-- 14. КОНСЕНСУС -->
+<div class="content page-break">
+<h2>14. Консенсус всех экспертов (14 принципов)</h2>
+
+<p>Все 10+ источников (Anthropic, OpenAI, Google, LangChain, CrewAI, Microsoft, AWS, Ng, Karpathy, Chase, Weng, Huyen, Willison, swyx) сходятся в этих принципах:</p>
+
+<table>
+<tr><th>#</th><th>Принцип</th><th>Кто подтверждает</th></tr>
+<tr><td>1</td><td><strong>Start simple, scale later.</strong> Не начинай с multi-agent если single LLM call достаточно.</td><td>Все</td></tr>
+<tr><td>2</td><td><strong>Context engineering > prompt engineering.</strong> Управление информационным потоком важнее формулировок.</td><td>Anthropic, Chase, swyx</td></tr>
+<tr><td>3</td><td><strong>Tests = non-negotiable feedback.</strong> Без тестов агент галлюцинирует прогресс.</td><td>Willison, swyx, Huyen</td></tr>
+<tr><td>4</td><td><strong>Filesystem = natural agent memory.</strong> Используй файлы для persistent state.</td><td>Chase, swyx, Anthropic</td></tr>
+<tr><td>5</td><td><strong>Human-in-the-loop для write operations.</strong> Risky actions требуют approval.</td><td>Все</td></tr>
+<tr><td>6</td><td><strong>Traces > code для debugging.</strong> Поведение агента видно только в execution traces.</td><td>Chase, swyx, LangSmith</td></tr>
+<tr><td>7</td><td><strong>Harness matters more than model.</strong> Обвязка определяет reliability, не модель.</td><td>Chase, swyx, Anthropic</td></tr>
+<tr><td>8</td><td><strong>Coding agents = best current agents.</strong> Verifiable output + natural feedback loop.</td><td>Karpathy, Willison</td></tr>
+<tr><td>9</td><td><strong>Commit after every successful change.</strong> Git = checkpoint = страховка.</td><td>Anthropic, Willison</td></tr>
+<tr><td>10</td><td><strong>Tool design = UX design.</strong> Инвестируй больше в tools чем в prompts.</td><td>Anthropic, OpenAI</td></tr>
+<tr><td>11</td><td><strong>Eval infrastructure > model selection.</strong></td><td>Huyen, industry data</td></tr>
+<tr><td>12</td><td><strong>Bounded scope.</strong> Один домен, defined tool set, отказ от задач вне boundary.</td><td>Production data (Klarna)</td></tr>
+<tr><td>13</td><td><strong>Structured handoffs.</strong> Explicit contracts на каждом agent→agent переходе.</td><td>Microsoft, multi-agent research</td></tr>
+<tr><td>14</td><td><strong>Kill switches обязательны.</strong> Budget, time, error thresholds.</td><td>Production failures data</td></tr>
+</table>
+
+<div class="footer">
+  <p><strong>Полный гайд по построению AI-агентов · v1.0</strong></p>
+  <p>100+ источников · 7 компаний · 8 экспертов · 50+ academic papers</p>
+  <p>Подготовлено для AI Agent Factory · Апрель 2026</p>
+  <p style="margin-top:6px; font-style:italic;">"Start with the simplest solution possible and only increase complexity when needed." — Anthropic</p>
+</div>
+</div>
+
+</body>
+</html>
