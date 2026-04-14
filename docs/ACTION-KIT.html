@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>AI Agent Factory — Action Kit</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: #1a1a2e;
+  line-height: 1.6;
+  font-size: 10.5pt;
+  background: #fff;
+}
+
+.page-break { page-break-before: always; }
+
+/* ===== COVER ===== */
+.cover {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(135deg, #0a0a1a 0%, #1a0a3e 40%, #3d1b8e 100%);
+  color: white;
+  padding: 60px;
+}
+
+.cover h1 {
+  font-size: 38pt;
+  font-weight: 800;
+  margin-bottom: 12px;
+  letter-spacing: -1px;
+}
+
+.cover .subtitle {
+  font-size: 16pt;
+  font-weight: 300;
+  opacity: 0.85;
+  margin-bottom: 30px;
+}
+
+.cover .tagline {
+  font-size: 11pt;
+  opacity: 0.5;
+  max-width: 500px;
+  line-height: 1.8;
+}
+
+.cover .meta {
+  font-size: 10pt;
+  opacity: 0.4;
+  margin-top: 60px;
+}
+
+/* ===== TOC ===== */
+.toc { padding: 50px 60px; }
+.toc h2 { font-size: 22pt; margin-bottom: 24px; color: #1a1a2e; }
+.toc-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px dotted #ccc;
+  font-size: 11pt;
+}
+.toc-item.section {
+  font-weight: 700;
+  margin-top: 14px;
+  border-bottom: 2px solid #3d1b8e;
+  color: #3d1b8e;
+  font-size: 12pt;
+}
+
+/* ===== CONTENT ===== */
+.content { padding: 35px 55px; }
+
+h2 {
+  font-size: 20pt;
+  color: #3d1b8e;
+  margin: 35px 0 16px 0;
+  padding-bottom: 6px;
+  border-bottom: 3px solid #3d1b8e;
+}
+
+h3 {
+  font-size: 14pt;
+  color: #1a1a2e;
+  margin: 24px 0 10px 0;
+}
+
+h4 {
+  font-size: 11pt;
+  color: #666;
+  margin: 18px 0 6px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+p { margin-bottom: 10px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 9.5pt;
+}
+
+th {
+  background: #3d1b8e;
+  color: white;
+  padding: 8px 10px;
+  text-align: left;
+  font-weight: 600;
+}
+
+td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #e0e0e0;
+  vertical-align: top;
+}
+
+tr:nth-child(even) { background: #f8f8fc; }
+
+ul { margin: 6px 0 10px 20px; }
+li { margin-bottom: 3px; }
+
+.box {
+  background: #f8f8fc;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 14px 0;
+}
+
+.box-purple {
+  background: linear-gradient(135deg, #f0e6ff 0%, #e8f4f8 100%);
+  border-left: 4px solid #3d1b8e;
+  border-radius: 0 8px 8px 0;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+
+.box-green {
+  background: #e8f5e9;
+  border-left: 4px solid #27ae60;
+  border-radius: 0 8px 8px 0;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+
+.box-red {
+  background: #ffebee;
+  border-left: 4px solid #c0392b;
+  border-radius: 0 8px 8px 0;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+
+.box-yellow {
+  background: #fff8e1;
+  border-left: 4px solid #f39c12;
+  border-radius: 0 8px 8px 0;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 12px 0;
+}
+
+.post-example {
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 12px 0;
+  font-size: 10pt;
+}
+
+.post-example .post-header {
+  font-weight: 700;
+  color: #3d1b8e;
+  margin-bottom: 8px;
+  font-size: 9pt;
+  text-transform: uppercase;
+}
+
+.post-example .post-title {
+  font-weight: 700;
+  font-size: 11pt;
+  margin-bottom: 6px;
+}
+
+.checklist { list-style: none; margin-left: 0; }
+.checklist li { padding: 4px 0; }
+.checklist li::before { content: "☐ "; font-size: 12pt; }
+
+.tag {
+  display: inline-block;
+  background: #3d1b8e;
+  color: white;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 8.5pt;
+  font-weight: 600;
+  margin: 1px 2px;
+}
+
+.tag-green { background: #27ae60; }
+.tag-yellow { background: #f39c12; }
+
+.footer {
+  text-align: center;
+  font-size: 8.5pt;
+  color: #999;
+  padding: 16px;
+  border-top: 1px solid #eee;
+  margin-top: 30px;
+}
+
+.timeline {
+  border-left: 3px solid #3d1b8e;
+  margin: 16px 0 16px 20px;
+  padding-left: 20px;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -27px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  background: #3d1b8e;
+  border-radius: 50%;
+}
+
+.timeline-item .day {
+  font-weight: 700;
+  color: #3d1b8e;
+  font-size: 10pt;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.stat-card {
+  background: #f8f8fc;
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+}
+
+.stat-card .num {
+  font-size: 20pt;
+  font-weight: 700;
+  color: #3d1b8e;
+}
+
+.stat-card .label {
+  font-size: 8.5pt;
+  color: #666;
+  margin-top: 3px;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== ОБЛОЖКА ==================== -->
+<div class="cover">
+  <h1>AI Agent Factory</h1>
+  <div class="subtitle">Action Kit</div>
+  <div class="tagline">
+    30-дневный план запуска · Контент-шаблоны · Готовые посты · PoC-спецификация · Custdev-скрипт · Brand Voice · Мониторинг
+  </div>
+  <div class="meta">
+    Версия 1.0 · Апрель 2026<br>
+    Подготовлено на основе стратегического ресерча (7 документов, 15+ конкурентов)
+  </div>
+</div>
+
+<!-- ==================== ОГЛАВЛЕНИЕ ==================== -->
+<div class="toc page-break">
+  <h2>Содержание</h2>
+  <div class="toc-item section">Часть I. План на 30 дней</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Календарный план по дням</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Чеклист каждой недели</div>
+  <div class="toc-item section">Часть II. Telegram-канал</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Название, описание, оформление</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;10 готовых постов (полный текст)</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Контент-календарь на месяц</div>
+  <div class="toc-item section">Часть III. Brand Voice</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Тон, стиль, табу</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;4 формулы с шаблонами</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Чеклист перед публикацией</div>
+  <div class="toc-item section">Часть IV. PoC-спецификация</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Архитектура support-агента</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Стек и компоненты</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Eval-фреймворк и метрики</div>
+  <div class="toc-item section">Часть V. Custdev</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Скрипт интервью (15 мин)</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Где искать респондентов</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Шаблон записи результатов</div>
+  <div class="toc-item section">Часть VI. Мониторинг конкурентов</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Таблица каналов и расписание</div>
+  <div class="toc-item">&nbsp;&nbsp;&nbsp;Шаблон отчёта</div>
+  <div class="toc-item section">Часть VII. Референсы и шпаргалки</div>
+</div>
+
+<!-- ==================== ЧАСТЬ I. ПЛАН 30 ДНЕЙ ==================== -->
+<div class="content page-break">
+
+<h2>Часть I. План на 30 дней</h2>
+
+<div class="box-purple">
+<strong>Принцип:</strong> Два параллельных трека. Продукт и бренд строятся одновременно. Процесс создания PoC = контент для канала. Не ждать готового продукта.
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="num">14</div>
+    <div class="label">дней на PoC</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">20+</div>
+    <div class="label">постов за месяц</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">5</div>
+    <div class="label">custdev-интервью</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">1</div>
+    <div class="label">статья на vc.ru</div>
+  </div>
+</div>
+
+<h3>Неделя 1: Запуск каналов + начало PoC</h3>
+
+<div class="timeline">
+  <div class="timeline-item">
+    <div class="day">День 1 (Понедельник)</div>
+    <p><span class="tag">бренд</span> Создать Telegram-канал. Первый пост «Манифест» (см. Часть II, пост #1). Настроить LinkedIn профиль.</p>
+    <p><span class="tag tag-green">продукт</span> Выбрать e-commerce для PoC (свой проект или знакомый). Собрать FAQ/документацию.</p>
+  </div>
+  <div class="timeline-item">
+    <div class="day">День 2 (Вторник)</div>
+    <p><span class="tag">бренд</span> Пост #2 «Почему фабрика, а не агентство» (см. Часть II)</p>
+    <p><span class="tag tag-green">продукт</span> Парсинг сайта, извлечение knowledge base. Формирование domain_knowledge.json</p>
+  </div>
+  <div class="timeline-item">
+    <div class="day">День 3 (Среда)</div>
+    <p><span class="tag">бренд</span> Пост #3 «Математика AI-агентов» — compound accuracy</p>
+    <p><span class="tag tag-green">продукт</span> Написать system prompt, определить tools, flow. Файл agent_spec.yaml</p>
+  </div>
+  <div class="timeline-item">
+    <div class="day">День 4 (Четверг)</div>
+    <p><span class="tag">бренд</span> Пост #4 «День 4: первый агент дышит» — build in public</p>
+    <p><span class="tag tag-green">продукт</span> Собрать агента: FastAPI + Claude API + RAG. Рабочий прототип.</p>
+  </div>
+  <div class="timeline-item">
+    <div class="day">День 5 (Пятница)</div>
+    <p><span class="tag">бренд</span> Пост #5 «Сколько стоит создать AI-агента — честные цифры»</p>
+    <p><span class="tag tag-green">продукт</span> Eval: прогнать 50 вопросов, замерить accuracy, latency, cost. Файл eval_results.json</p>
+  </div>
+</div>
+
+<h3>Неделя 2: Автоматизация + custdev</h3>
+
+<div class="timeline">
+  <div class="timeline-item">
+    <div class="day">Дни 6-7</div>
+    <p><span class="tag tag-green">продукт</span> Автоматизация Research-фазы: парсер сайта → knowledge автоматически</p>
+    <p><span class="tag">бренд</span> Пост #6 «5 страхов CEO перед AI — и что с ними делать»</p>
+  </div>
+  <div class="timeline-item">
+    <div class="day">Дни 8-9</div>
+    <p><span class="tag tag-green">продукт</span> Автоматизация Design + Build: knowledge → spec → код</p>
+    <p><span class="tag">бренд</span> Пост #7 «Итоги 2 недель — цифры, ошибки, выводы»</p>
+    <p><span class="tag tag-yellow">custdev</span> Начать 5 интервью (LinkedIn DM + Telegram-чаты)</p>
+  </div>
+  <div class="timeline-item">
+    <div class="day">День 10</div>
+    <p><span class="tag tag-green">продукт</span> Сравнительный отчёт: auto vs manual (время, стоимость, качество)</p>
+  </div>
+</div>
+
+<h3>Неделя 3: Статья + упаковка</h3>
+
+<div class="timeline">
+  <div class="timeline-item">
+    <div class="day">Дни 11-13</div>
+    <p><span class="tag">бренд</span> Написать статью для vc.ru: «Как я построил фабрику AI-агентов за 2 недели — цифры и ошибки». Основа — данные PoC + build in public посты.</p>
+    <p><span class="tag tag-yellow">custdev</span> Завершить 5 интервью, записать инсайты</p>
+  </div>
+  <div class="timeline-item">
+    <div class="day">Дни 14-15</div>
+    <p><span class="tag">бренд</span> Пост #8-9 (результаты custdev, неожиданные инсайты)</p>
+    <p><span class="tag tag-green">продукт</span> Доработать агента по результатам custdev</p>
+  </div>
+</div>
+
+<h3>Неделя 4: Предложение + design partners</h3>
+
+<div class="timeline">
+  <div class="timeline-item">
+    <div class="day">Дни 16-18</div>
+    <p><span class="tag tag-green">продукт</span> Лендинг (Tilda / simple HTML). Value proposition, pricing, CTA.</p>
+    <p><span class="tag">бренд</span> Опубликовать статью на vc.ru. Кросс-пост в LinkedIn.</p>
+  </div>
+  <div class="timeline-item">
+    <div class="day">Дни 19-21</div>
+    <p><span class="tag tag-yellow">sales</span> Предложить 5 design partners: бесплатный агент в обмен на отзыв и кейс.</p>
+    <p><span class="tag">бренд</span> Пост #10 «Ищу 5 бизнесов для бесплатного AI-агента»</p>
+  </div>
+</div>
+
+<h3>Чеклист по неделям</h3>
+
+<div class="two-col">
+<div class="box">
+<h4 style="margin-top:0">Неделя 1</h4>
+<ul class="checklist">
+  <li>Telegram-канал создан</li>
+  <li>5 постов опубликовано</li>
+  <li>LinkedIn обновлён</li>
+  <li>E-commerce для PoC выбран</li>
+  <li>FAQ собран, knowledge base готова</li>
+  <li>Прототип агента работает</li>
+  <li>Eval на 50 вопросов проведён</li>
+</ul>
+</div>
+<div class="box">
+<h4 style="margin-top:0">Неделя 2</h4>
+<ul class="checklist">
+  <li>Research-фаза автоматизирована</li>
+  <li>Design+Build автоматизирован</li>
+  <li>Отчёт auto vs manual готов</li>
+  <li>2 поста опубликовано</li>
+  <li>5 custdev-интервью запланировано</li>
+  <li>Замеры: время, стоимость, качество</li>
+</ul>
+</div>
+</div>
+
+<div class="two-col">
+<div class="box">
+<h4 style="margin-top:0">Неделя 3</h4>
+<ul class="checklist">
+  <li>Статья для vc.ru написана</li>
+  <li>5 custdev-интервью проведено</li>
+  <li>Инсайты записаны и обработаны</li>
+  <li>Агент доработан по фидбэку</li>
+  <li>2-3 поста опубликовано</li>
+</ul>
+</div>
+<div class="box">
+<h4 style="margin-top:0">Неделя 4</h4>
+<ul class="checklist">
+  <li>Лендинг готов и опубликован</li>
+  <li>Статья на vc.ru опубликована</li>
+  <li>5 design partners найдено</li>
+  <li>Pricing финализирован</li>
+  <li>2-3 поста опубликовано</li>
+</ul>
+</div>
+</div>
+
+</div>
+
+<!-- ==================== ЧАСТЬ II. TELEGRAM ==================== -->
+<div class="content page-break">
+
+<h2>Часть II. Telegram-канал</h2>
+
+<h3>Оформление канала</h3>
+
+<div class="two-col">
+<div class="box">
+<h4 style="margin-top:0">Варианты названия</h4>
+<p><strong>Рекомендация:</strong> Имя + ниша</p>
+<ul>
+  <li><strong>Влад | AI Agent Factory</strong> — личный бренд + продукт</li>
+  <li><strong>AI без хайпа</strong> — антихайп-позиционирование</li>
+  <li><strong>Фабрика агентов</strong> — прямолинейно и понятно</li>
+</ul>
+<p>Лучший: <strong>«Влад | AI Agent Factory»</strong> — совмещает личность с продуктом</p>
+</div>
+<div class="box">
+<h4 style="margin-top:0">Описание канала</h4>
+<p><i>Строю фабрику, где AI создаёт AI-агентов для бизнеса.</i></p>
+<p><i>Показываю всё: цифры, ошибки, стоимость.</i></p>
+<p><i>Без хайпа. Инженерный подход.</i></p>
+<p style="margin-top:8px"><strong>Аватар:</strong> Фото (не логотип). Личный бренд = лицо.</p>
+</div>
+</div>
+
+<h3>10 готовых постов</h3>
+
+<!-- ПОСТ 1 -->
+<div class="post-example">
+<div class="post-header">Пост #1 · День 1 · Формула: Build in Public</div>
+<div class="post-title">Строю фабрику, где AI создаёт AI</div>
+<p>Привет. Меня зовут Влад, я инженер.</p>
+<p>Последние месяцы я изучал рынок AI-агентов. Вот что увидел:</p>
+<p>Бизнесу нужны AI-агенты. Но:</p>
+<p>→ Платформы (Relevance AI, Lindy) — сложные, нужно разбираться самому<br>
+→ Агентства — $20-200K и недели ожидания<br>
+→ Фрилансеры — лотерея с качеством</p>
+<p>Между "сделай сам" и "заплати $100K" — пустота.</p>
+<p>Я хочу её заполнить.</p>
+<p>AI Agent Factory — система, где AI-агенты создают других AI-агентов. Заказчик описывает задачу → фабрика исследует, проектирует, собирает и деплоит агента. За часы, не недели. За $1-5K, не $100K.</p>
+<p>Буду показывать здесь весь процесс: цифры, код, ошибки, стоимость. Без хайпа и AI-революций.</p>
+<p>Сегодня День 1. Начинаю с создания первого support-агента для e-commerce. Покажу сколько это стоит и сколько времени займёт.</p>
+<p>Подписывайтесь, если интересно наблюдать за стройкой.</p>
+</div>
+
+<!-- ПОСТ 2 -->
+<div class="post-example">
+<div class="post-header">Пост #2 · День 2 · Формула: Антихайп</div>
+<div class="post-title">Почему "AI-агентство" — устаревшая модель</div>
+<p>Типичное AI-агентство в 2026:</p>
+<p>1. Берёт $50-100K за проект<br>
+2. Команда из 3-5 человек собирает агента вручную<br>
+3. Результат через 4-8 недель<br>
+4. Поддержка = ещё $5-10K/мес</p>
+<p>Проблема не в цене. Проблема в том, что 80% работы — шаблонная. Парсинг документов, генерация промптов, настройка RAG, деплой. Это алгоритмизируется.</p>
+<p>Агентства продают ручной труд в эпоху, когда AI может делать 80% этого труда.</p>
+<p>Я не строю агентство. Я строю фабрику: AI-агенты выполняют 80% pipeline, человек контролирует качество оставшихся 20%.</p>
+<p>Себестоимость создания агента на фабрике: $20-55 (замерю точнее на этой неделе).<br>
+Себестоимость в агентстве: $5-15K минимум.</p>
+<p>Разница в 100-300x. Это не оптимизация — это другая модель.</p>
+</div>
+
+<!-- ПОСТ 3 -->
+<div class="post-example">
+<div class="post-header">Пост #3 · День 3 · Формула: Разрушение страха · SIGNATURE CONTENT</div>
+<div class="post-title">0.85 × 0.85 × 0.85 × ... = 20%. Математика, о которой молчат</div>
+<p>Каждый этап AI-агента имеет точность ~85%. Звучит неплохо, да?</p>
+<p>Но агент — это цепочка. 10 шагов × 85% = 0.85^10 = 19.7%</p>
+<p>Это значит: из 100 сложных задач автономный агент из 10 шагов правильно выполнит ~20.</p>
+<p>Об этом не пишут в маркетинговых материалах Relevance AI или Lindy. Там: "наш агент автоматизирует 90% задач!"</p>
+<p>Что делать?</p>
+<p>1. Сокращать цепочку. 3-4 шага вместо 10 = 61% accuracy<br>
+2. Human-in-the-loop на критических шагах. Пусть агент делает 80%, человек проверяет 20%<br>
+3. Verification layer — второй LLM проверяет первого<br>
+4. RAG — снижает галлюцинации на 30-70%</p>
+<p>Я не обещаю 100% автоматизации. Это вранье. Но 80% рутины + 20% человеческого контроля — реально и измеримо.</p>
+<p>Буду показывать эти цифры каждую неделю. Без прикрас.</p>
+</div>
+
+<!-- ПОСТ 4 -->
+<div class="post-example">
+<div class="post-header">Пост #4 · День 4 · Формула: Build in Public</div>
+<div class="post-title">День 4: агент дышит. Вот что вижу</div>
+<p>Собрал первого support-агента для [название]. Вот цифры:</p>
+<p>⏱ Время сборки: X часов (цель была 4)<br>
+💰 Стоимость API: $X.XX (бюджет $55)<br>
+📊 Accuracy на 50 вопросах: X% (цель 85%)</p>
+<p>Что работает:<br>
+→ [конкретика]<br>
+→ [конкретика]</p>
+<p>Что не работает:<br>
+→ [конкретика]<br>
+→ [конкретика]</p>
+<p>Завтра: eval подробнее и замер стоимости на 1000 диалогов.</p>
+<p>[скриншот дашборда / результатов eval]</p>
+</div>
+
+<!-- ПОСТ 5 -->
+<div class="post-example">
+<div class="post-header">Пост #5 · День 5 · Формула: Деньги и цифры</div>
+<div class="post-title">Сколько стоит AI-агент: честная калькуляция</div>
+<p>Создал support-агента для e-commerce. Вот полная стоимость:</p>
+<p><strong>Создание (разово):</strong><br>
+→ Research (парсинг сайта, FAQ): $X — X минут<br>
+→ Design (system prompt, flow): $X — X минут<br>
+→ Build (код, RAG, тесты): $X — X минут<br>
+→ Eval (50 вопросов): $X — X минут<br>
+Итого: <strong>$XX за X часов</strong></p>
+<p><strong>Работа (ежемесячно при 1000 диалогов):</strong><br>
+→ LLM API (80% Haiku + 20% Sonnet): $XX<br>
+→ Хостинг (Railway): $X<br>
+→ Мониторинг: $0 (встроен)<br>
+Итого: <strong>$XX/мес</strong></p>
+<p><strong>Для сравнения:</strong><br>
+→ Менеджер в РФ: 60-120K руб/мес<br>
+→ AI-агентство (разово): $20-200K<br>
+→ Intercom + Fin AI: $39/seat + $0.99/resolution</p>
+<p>Агент стоит как 2 дня работы менеджера. В месяц.</p>
+</div>
+
+<!-- ПОСТ 6 -->
+<div class="post-example">
+<div class="post-header">Пост #6 · Неделя 2 · Формула: Разрушение страха</div>
+<div class="post-title">«AI сделает мой бизнес безличным» — правда или страх?</div>
+<p>65% владельцев бизнеса боятся, что AI-агент уберёт "душу" из их сервиса.</p>
+<p>Я понимаю этот страх. Вы годами строили отношения с клиентами. И тут робот.</p>
+<p>Но вот что показывает практика:</p>
+<p>→ 91% клиентов предпочитают мгновенный ответ бота — ожиданию 2 часа до ответа менеджера<br>
+→ AI-агент отвечает в 3 ночи. Ваш менеджер — нет<br>
+→ Агент не забывает имя клиента, историю покупок, предпочтения. Менеджер — забывает</p>
+<p>AI не делает бизнес безличным. Он делает его доступным 24/7.</p>
+<p>А вот что реально делает бизнес безличным: пропущенные звонки, "перезвоним завтра", "ваш звонок очень важен для нас".</p>
+<p>Агент не заменяет ваш сервис. Он заменяет ожидание.</p>
+</div>
+
+<!-- ПОСТ 7 -->
+<div class="post-example">
+<div class="post-header">Пост #7 · Конец недели 2 · Формула: Build in Public</div>
+<div class="post-title">2 недели = 1 агент. Итоги PoC</div>
+<p>14 дней назад начал строить AI Agent Factory. Вот итог:</p>
+<p><strong>Что сделано:</strong><br>
+→ 1 работающий support-агент<br>
+→ Полуавтоматический pipeline (research → design → build)<br>
+→ Eval-фреймворк на 50 вопросов</p>
+<p><strong>Цифры:</strong><br>
+→ Время создания вручную: X ч<br>
+→ Время создания автоматически: X ч<br>
+→ Стоимость: $XX<br>
+→ Accuracy: X%<br>
+→ Hallucination rate: X%</p>
+<p><strong>Что удивило (и не по плану):</strong><br>
+→ [инсайт 1]<br>
+→ [инсайт 2]</p>
+<p><strong>Что дальше:</strong><br>
+→ 5 custdev-интервью на этой неделе<br>
+→ Статья для vc.ru<br>
+→ Поиск 5 design partners</p>
+<p>Подробный разбор — завтра.</p>
+</div>
+
+<!-- ПОСТ 8 -->
+<div class="post-example">
+<div class="post-header">Пост #8 · Неделя 3 · Формула: Антихайп</div>
+<div class="post-title">Поговорил с 5 бизнесами об AI. Вот что они реально думают</div>
+<p>Провёл 5 custdev-интервью за неделю. ICP: e-commerce, 10-100 человек.</p>
+<p>Что подтвердилось:<br>
+→ [гипотеза] — да/нет, почему</p>
+<p>Что удивило:<br>
+→ [неожиданный инсайт 1]<br>
+→ [неожиданный инсайт 2]</p>
+<p>Главный вывод:<br>
+→ [один ключевой вывод]</p>
+<p>Цитата, которая засела:<br>
+«[цитата респондента]»</p>
+<p>Что меняю в продукте на основе этих интервью:<br>
+→ [конкретное изменение]</p>
+</div>
+
+<!-- ПОСТ 9 -->
+<div class="post-example">
+<div class="post-header">Пост #9 · Неделя 3 · Формула: Деньги и цифры</div>
+<div class="post-title">Клиника в Москве теряет 340K руб/мес на пропущенных звонках</div>
+<p>Стоматология, 3 филиала, 12 врачей. Поток: 150 звонков/день.</p>
+<p>Администратор может обработать 80-100. Остальные 50 — "перезвоним".</p>
+<p>50 пропущенных × 30 дней = 1,500 потерянных обращений/мес<br>
+Средний чек первичного приёма: ~5,000 руб<br>
+Конверсия звонка в приём: ~15%<br>
+1,500 × 15% × 5,000 = <strong>1,125,000 руб упущенной выручки</strong></p>
+<p>Даже если агент поймает треть — это <strong>340K руб/мес</strong>.</p>
+<p>Стоимость AI-агента: ~30K руб/мес (setup + подписка).<br>
+ROI: 1,033%.</p>
+<p>Это не хайп. Это арифметика.</p>
+<p><i>(Цифры по данным рынка стоматологий, конкретная клиника анонимизирована)</i></p>
+</div>
+
+<!-- ПОСТ 10 -->
+<div class="post-example">
+<div class="post-header">Пост #10 · Неделя 4 · Формула: Build in Public</div>
+<div class="post-title">Ищу 5 бизнесов для бесплатного AI-агента</div>
+<p>Месяц назад начал строить AI Agent Factory. Сейчас pipeline работает, есть первый агент, есть цифры.</p>
+<p>Следующий шаг — проверить на реальных клиентах.</p>
+<p>Ищу 5 бизнесов (e-commerce, SaaS, клиники) для бесплатного AI-агента в обмен на:</p>
+<p>→ Честный отзыв через 2 недели<br>
+→ Разрешение использовать как кейс (можно анонимно)<br>
+→ 15 минут на звонок для настройки</p>
+<p>Что получите:<br>
+→ Support-агент, который обрабатывает типовые вопросы 24/7<br>
+→ Настройка под вашу базу знаний<br>
+→ Дашборд с метриками (accuracy, время ответа, % эскалаций)</p>
+<p>Условия: 10-100 сотрудников, есть поток обращений (50+/день), готовы дать FAQ/документацию.</p>
+<p>Написать в личку или комментарии.</p>
+</div>
+
+<h3>Контент-календарь на месяц</h3>
+
+<table>
+<tr><th>Нед.</th><th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th></tr>
+<tr>
+  <td><strong>1</strong></td>
+  <td>Манифест<br><span class="tag" style="font-size:7pt">build in public</span></td>
+  <td>Почему фабрика<br><span class="tag" style="font-size:7pt">антихайп</span></td>
+  <td>Compound accuracy<br><span class="tag" style="font-size:7pt">signature</span></td>
+  <td>Первый агент<br><span class="tag" style="font-size:7pt">build in public</span></td>
+  <td>Калькуляция<br><span class="tag" style="font-size:7pt">деньги</span></td>
+</tr>
+<tr>
+  <td><strong>2</strong></td>
+  <td>5 страхов CEO<br><span class="tag" style="font-size:7pt">страхи</span></td>
+  <td>—</td>
+  <td>Auto vs Manual<br><span class="tag" style="font-size:7pt">build in public</span></td>
+  <td>—</td>
+  <td>Итоги 2 недель<br><span class="tag" style="font-size:7pt">build in public</span></td>
+</tr>
+<tr>
+  <td><strong>3</strong></td>
+  <td>Custdev итоги<br><span class="tag" style="font-size:7pt">антихайп</span></td>
+  <td>—</td>
+  <td>Кейс клиника<br><span class="tag" style="font-size:7pt">деньги</span></td>
+  <td>—</td>
+  <td>vc.ru анонс<br><span class="tag" style="font-size:7pt">build in public</span></td>
+</tr>
+<tr>
+  <td><strong>4</strong></td>
+  <td>Ищу 5 бизнесов<br><span class="tag" style="font-size:7pt">build in public</span></td>
+  <td>—</td>
+  <td>Тема по инсайтам<br><span class="tag" style="font-size:7pt">varies</span></td>
+  <td>—</td>
+  <td>Итоги месяца<br><span class="tag" style="font-size:7pt">build in public</span></td>
+</tr>
+</table>
+
+</div>
+
+<!-- ==================== ЧАСТЬ III. BRAND VOICE ==================== -->
+<div class="content page-break">
+
+<h2>Часть III. Brand Voice</h2>
+
+<h3>Архетип и позиционирование</h3>
+
+<div class="box-purple">
+<strong>Кто ты:</strong> Мастер + Исследователь. Инженер, который строит AI-системы и показывает изнутри.<br>
+<strong>Не:</strong> Гуру. Не коуч. Не инфобизнесмен. Не AI-евангелист.<br>
+<strong>Звучишь как:</strong> «Вот что я построил. Вот цифры. Вот где облажался.»<br>
+<strong>Не звучишь как:</strong> «AI-революция уже здесь и вы не можете это пропустить!!!»
+</div>
+
+<h3>Тон коммуникации</h3>
+
+<div class="two-col">
+<div style="background:#e8f5e9; border-radius:8px; padding:14px;">
+<h4 style="margin-top:0; color:#27ae60">ДА — используй</h4>
+<ul>
+  <li>Прямые факты: «стоит $47, занимает 3 часа»</li>
+  <li>Честность: «accuracy 73%, хотел 85%»</li>
+  <li>Конкретика: «из 50 вопросов 38 правильно»</li>
+  <li>Признание ошибок: «первый промпт — мусор»</li>
+  <li>Вопросы читателям: «у кого так же?»</li>
+  <li>Юмор (сухой, инженерный)</li>
+  <li>Метафоры из стройки/инженерии</li>
+</ul>
+</div>
+<div style="background:#ffebee; border-radius:8px; padding:14px;">
+<h4 style="margin-top:0; color:#c0392b">НЕТ — табу</h4>
+<ul>
+  <li>Хайп-слова: «революция», «прорыв», «магия»</li>
+  <li>Эмодзи-спам: 🚀🔥💪✨🎉</li>
+  <li>Обещания 100%: «полностью заменит людей»</li>
+  <li>Давление: «если не внедрите — проиграете»</li>
+  <li>Инфобиз-штампы: «секрет успеха», «формула»</li>
+  <li>Buzzwords без расшифровки: «agentic AI»</li>
+  <li>Корпоративный язык: «synergy», «leverage»</li>
+  <li>Фразы: «AI — это просто», «любой справится»</li>
+</ul>
+</div>
+</div>
+
+<h3>4 формулы контента — шаблоны</h3>
+
+<div class="box">
+<h4 style="margin-top:0; color:#3d1b8e">Формула 1: Разрушение страха</h4>
+<p><strong>Структура:</strong></p>
+<ol>
+  <li><strong>Назвать страх:</strong> «X% владельцев боятся, что [страх]»</li>
+  <li><strong>Показать пример:</strong> «Вот что происходит на практике: [данные]»</li>
+  <li><strong>Дать решение:</strong> «Что делать: [1, 2, 3]»</li>
+  <li><strong>Переворот:</strong> «Настоящая проблема не в [страх], а в [реальная проблема]»</li>
+</ol>
+<p><strong>Страхи для серии:</strong> Потеря аутентичности (65%), Галлюцинации (60%), Потеря контроля (50%), Переплата за хайп (45%), FOMO (57%)</p>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0; color:#3d1b8e">Формула 2: Build in Public</h4>
+<p><strong>Структура:</strong></p>
+<ol>
+  <li><strong>Что делаю:</strong> «Сегодня/на этой неделе работал над [X]»</li>
+  <li><strong>Что узнал / цифры:</strong> «Результат: [конкретные метрики]»</li>
+  <li><strong>Что не сработало:</strong> «Ожидал X, получил Y. Причина: [Z]»</li>
+  <li><strong>Что дальше:</strong> «Следующий шаг: [конкретный]»</li>
+</ol>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0; color:#3d1b8e">Формула 3: Антихайп</h4>
+<p><strong>Структура:</strong></p>
+<ol>
+  <li><strong>Заблуждение:</strong> «Все говорят: [хайповое утверждение]»</li>
+  <li><strong>Реальность:</strong> «На практике: [данные, исследование, свой опыт]»</li>
+  <li><strong>Нюанс:</strong> «Правда посередине: [взвешенная позиция]»</li>
+  <li><strong>Что значит для тебя:</strong> «Если у тебя [ситуация], то [рекомендация]»</li>
+</ol>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0; color:#3d1b8e">Формула 4: Деньги и цифры</h4>
+<p><strong>Структура:</strong></p>
+<ol>
+  <li><strong>Задача:</strong> «[бизнес] обрабатывает [X] обращений в [период]»</li>
+  <li><strong>Текущая стоимость:</strong> «Сейчас: [Y] руб/мес (зарплаты, софт, потери)»</li>
+  <li><strong>С AI-агентом:</strong> «С агентом: [Z] руб/мес»</li>
+  <li><strong>Экономия/ROI:</strong> «Разница: [число]. ROI: [число]%»</li>
+  <li><strong>Оговорка:</strong> «Но: [ограничение, условие, нюанс]»</li>
+</ol>
+</div>
+
+<h3>Чеклист перед публикацией</h3>
+
+<ul class="checklist">
+  <li>Есть конкретная цифра или факт?</li>
+  <li>Первое предложение = суть (не вступление)?</li>
+  <li>Нет хайп-слов (революция, прорыв, магия)?</li>
+  <li>Нет запрещённых эмодзи (🚀🔥💪✨)?</li>
+  <li>Есть что-то личное (мнение, опыт, ошибка)?</li>
+  <li>Можно убрать абзац без потери смысла? → Убери</li>
+  <li>Читатель получит пользу, даже если не подпишется?</li>
+  <li>Не похоже на AI-generated текст?</li>
+</ul>
+
+<h3>Ключевые слова бренда</h3>
+
+<div class="two-col">
+<div class="box">
+<h4 style="margin-top:0">Словарь (используй)</h4>
+<p>фабрика · pipeline · eval · accuracy · цена вопроса · замерил · протестировал · сломалось · починил · инженерный подход · конкретика · цифры · себестоимость · ROI · compound accuracy · human-in-the-loop</p>
+</div>
+<div class="box">
+<h4 style="margin-top:0">Антисловарь (не используй)</h4>
+<p>революция · прорыв · магия AI · уникальный · лучший · номер один · трансформация · синергия · экосистема · AI-решение · будущее уже здесь · не можете пропустить · инновационный</p>
+</div>
+</div>
+
+</div>
+
+<!-- ==================== ЧАСТЬ IV. PoC ==================== -->
+<div class="content page-break">
+
+<h2>Часть IV. PoC-спецификация</h2>
+
+<h3>Цель PoC</h3>
+<p>Доказать 5 гипотез за 14 дней: AI может создать рабочего support-агента за &lt;4 часов, стоимостью &lt;$55, с accuracy &ge;85%.</p>
+
+<h3>Архитектура support-агента</h3>
+
+<div class="box">
+<pre style="font-family: monospace; font-size: 9pt; line-height: 1.5;">
+Клиент (Telegram/Web Chat/API)
+        │
+        ▼
+   ┌─────────┐
+   │ FastAPI  │  ← REST API, WebSocket
+   │ Gateway  │
+   └────┬────┘
+        │
+        ▼
+   ┌─────────────┐
+   │ Router      │  ← Классификация: simple → Haiku, complex → Sonnet
+   │ (Smart LLM) │
+   └──────┬──────┘
+     ┌────┴────┐
+     ▼         ▼
+ ┌───────┐ ┌────────┐
+ │ Haiku │ │ Sonnet │  ← 80% / 20% распределение
+ │ (80%) │ │ (20%)  │
+ └───┬───┘ └───┬────┘
+     └────┬────┘
+          ▼
+   ┌─────────────┐
+   │ RAG Layer   │  ← ChromaDB, domain knowledge
+   │ (ChromaDB)  │
+   └──────┬──────┘
+          ▼
+   ┌─────────────┐
+   │ Verification│  ← Проверка галлюцинаций
+   │ Layer       │
+   └──────┬──────┘
+          ▼
+   ┌─────────────┐
+   │ Escalation  │  ← Если confidence &lt; 70% → человеку
+   │ Logic       │
+   └─────────────┘
+</pre>
+</div>
+
+<h3>Стек</h3>
+
+<table>
+<tr><th>Компонент</th><th>Технология</th><th>Почему</th></tr>
+<tr><td>API</td><td>FastAPI (Python 3.11+)</td><td>Async, быстрый, типизация</td></tr>
+<tr><td>LLM</td><td>Claude API (Haiku + Sonnet)</td><td>Лучший accuracy, низкие галлюцинации (~3%)</td></tr>
+<tr><td>RAG</td><td>ChromaDB</td><td>Простой, embedded, open-source</td></tr>
+<tr><td>Embeddings</td><td>Voyage AI / Claude</td><td>Высокое качество для RAG</td></tr>
+<tr><td>Deploy</td><td>Railway</td><td>Быстрый деплой, $5-20/мес</td></tr>
+<tr><td>Monitoring</td><td>Custom (логирование в JSON)</td><td>Простота, без overhead</td></tr>
+<tr><td>Eval</td><td>DeepEval + Custom script</td><td>Автоматический + ручной eval</td></tr>
+</table>
+
+<h3>Pipeline фабрики (что автоматизируем)</h3>
+
+<table>
+<tr><th>Шаг</th><th>Input</th><th>Output</th><th>Автоматизация</th></tr>
+<tr><td>1. Research</td><td>URL сайта</td><td>domain_knowledge.json</td><td>95% — crawler + LLM extraction</td></tr>
+<tr><td>2. Analysis</td><td>Knowledge base</td><td>TA profile, tone, FAQ clusters</td><td>80% — LLM synthesis</td></tr>
+<tr><td>3. Design</td><td>Analysis output</td><td>agent_spec.yaml</td><td>85% — LLM + templates</td></tr>
+<tr><td>4. Build</td><td>Spec file</td><td>Working agent code</td><td>75% — LLM + boilerplate</td></tr>
+<tr><td>5. Test</td><td>Agent + test questions</td><td>eval_results.json</td><td>90% — automated eval</td></tr>
+<tr><td>6. Deploy</td><td>Agent code</td><td>Live URL</td><td>95% — Docker + Railway API</td></tr>
+<tr><td>7. Monitor</td><td>Live agent</td><td>Alerts, dashboards</td><td>95% — automated alerts</td></tr>
+</table>
+
+<h3>Eval-метрики и целевые значения</h3>
+
+<table>
+<tr><th>Метрика</th><th>Как измерять</th><th>Target</th><th>Red flag</th></tr>
+<tr><td>Accuracy</td><td>Human eval, 50 вопросов</td><td>≥ 85%</td><td>&lt; 70%</td></tr>
+<tr><td>Hallucination rate</td><td>Cross-check с source docs</td><td>&lt; 5%</td><td>&gt; 10%</td></tr>
+<tr><td>Relevance</td><td>LLM-as-judge</td><td>≥ 90%</td><td>&lt; 80%</td></tr>
+<tr><td>Latency (p95)</td><td>Автоматический замер</td><td>&lt; 3 сек</td><td>&gt; 5 сек</td></tr>
+<tr><td>Escalation rate</td><td>Auto-count</td><td>20-30%</td><td>&gt; 50%</td></tr>
+<tr><td>Task completion</td><td>Auto-count</td><td>≥ 70%</td><td>&lt; 50%</td></tr>
+<tr><td>Cost per dialog</td><td>Token count × price</td><td>&lt; $0.05</td><td>&gt; $0.15</td></tr>
+</table>
+
+<h3>Файловая структура проекта</h3>
+
+<div class="box">
+<pre style="font-family: monospace; font-size: 9pt; line-height: 1.5;">
+ai-agent-factory/
+├── agents/
+│   ├── researcher/        # Парсинг, extraction
+│   ├── architect/         # Генерация spec
+│   ├── builder/           # Генерация кода агента
+│   └── evaluator/         # Eval pipeline
+├── core/
+│   ├── llm.py             # Claude API wrapper, smart routing
+│   ├── rag.py             # ChromaDB, embeddings
+│   ├── router.py          # Haiku/Sonnet routing
+│   └── config.py          # Конфиги, API keys
+├── templates/
+│   ├── support_agent/     # Шаблон support-агента
+│   └── sales_agent/       # Шаблон sales-агента (Phase 2)
+├── eval/
+│   ├── questions.json     # 50 тестовых вопросов
+│   ├── expected.json      # Ожидаемые ответы
+│   └── run_eval.py        # Скрипт eval
+├── deploy/
+│   ├── Dockerfile
+│   └── railway.toml
+├── docs/                  # Исследования (уже есть)
+├── api/
+│   └── main.py            # FastAPI entry point
+└── tests/
+</pre>
+</div>
+
+</div>
+
+<!-- ==================== ЧАСТЬ V. CUSTDEV ==================== -->
+<div class="content page-break">
+
+<h2>Часть V. Custdev-скрипт</h2>
+
+<div class="box-purple">
+<strong>Метод:</strong> Mom Test (Rob Fitzpatrick). Не спрашивай «купил бы ты?» — спрашивай о прошлом поведении и реальных проблемах.<br>
+<strong>Формат:</strong> 15 минут, Zoom/Telegram звонок. 5 интервью за неделю 3.<br>
+<strong>Целевой сегмент:</strong> E-commerce/SaaS, 10-100 сотрудников, CEO/COO/Head of Sales.
+</div>
+
+<h3>Скрипт (15 минут)</h3>
+
+<h4>Вступление (1 мин)</h4>
+<div class="box">
+<p><i>«Привет! Спасибо за время. Я строю инструмент для автоматизации клиентского сервиса. Хочу понять, как у вас устроена обработка обращений. Не продаю — только учусь. 15 минут, ок?»</i></p>
+</div>
+
+<h4>Блок 1: Текущая ситуация (5 мин)</h4>
+<table>
+<tr><th>#</th><th>Вопрос</th><th>Зачем спрашиваем</th></tr>
+<tr><td>1</td><td>Расскажите, как сейчас обрабатываете входящие обращения?</td><td>Понять текущий процесс</td></tr>
+<tr><td>2</td><td>Сколько обращений приходит в день? Сколько теряется?</td><td>Количественная оценка боли</td></tr>
+<tr><td>3</td><td>Какие инструменты используете? (CRM, чат-боты, help desk)</td><td>Текущий стек</td></tr>
+<tr><td>4</td><td>Сколько людей занимается support/sales? Сколько стоит в месяц?</td><td>Текущие расходы = baseline</td></tr>
+</table>
+
+<h4>Блок 2: Боль и мотивация (4 мин)</h4>
+<table>
+<tr><th>#</th><th>Вопрос</th><th>Зачем спрашиваем</th></tr>
+<tr><td>5</td><td>Что больше всего бесит в текущем процессе?</td><td>Главная боль</td></tr>
+<tr><td>6</td><td>Пробовали автоматизировать? Что не сработало?</td><td>Прошлый опыт, барьеры</td></tr>
+<tr><td>7</td><td>Когда последний раз потеряли клиента из-за медленного ответа?</td><td>Конкретный случай = реальная боль</td></tr>
+</table>
+
+<h4>Блок 3: Решение и готовность платить (3 мин)</h4>
+<table>
+<tr><th>#</th><th>Вопрос</th><th>Зачем спрашиваем</th></tr>
+<tr><td>8</td><td>Если бы AI обрабатывал 70% обращений 24/7 — что бы изменилось?</td><td>Ожидаемая ценность</td></tr>
+<tr><td>9</td><td>Сколько сейчас тратите на эту задачу? Сколько готовы платить за решение?</td><td>WTP (willingness to pay)</td></tr>
+<tr><td>10</td><td>Фиксированная цена или оплата за результат — что ближе?</td><td>Pricing model preference</td></tr>
+</table>
+
+<h4>Блок 4: Доверие и барьеры (2 мин)</h4>
+<table>
+<tr><th>#</th><th>Вопрос</th><th>Зачем спрашиваем</th></tr>
+<tr><td>11</td><td>Что должен уметь AI, чтобы вы доверили ему клиентов?</td><td>Минимальный порог доверия</td></tr>
+<tr><td>12</td><td>Какой worst case пугает?</td><td>Ключевой страх</td></tr>
+<tr><td>13</td><td>Нужно ли видеть все диалоги агента?</td><td>Уровень контроля</td></tr>
+</table>
+
+<h3>Шаблон записи результатов</h3>
+
+<div class="box">
+<pre style="font-family: monospace; font-size: 9pt; line-height: 1.6;">
+## Интервью #X — [Дата]
+Компания: ___________  Ниша: ___________  Размер: _____ чел.
+Респондент: _________  Роль: ___________
+
+### Текущая ситуация
+- Обращений/день: _____
+- Теряется: _____%
+- Текущий стек: ___________
+- Расходы на support: _____ руб/мес
+
+### Боль (1-5)
+- Главная боль: ___________
+- Пробовали автоматизировать: Да / Нет → Результат: ___________
+- Случай потери клиента: ___________
+
+### Готовность
+- WTP: _____ руб/мес
+- Pricing preference: Фикс / Outcome / Не уверен
+- Минимальный порог доверия: ___________
+- Главный страх: ___________
+
+### Ключевой инсайт
+___________
+
+### Цитата
+«___________»
+
+### Подтвердило/опровергло гипотезу
+H1 (теряют 20-40% лидов): ___________
+H2 (готовы платить $500-2K): ___________
+H3 (страх "ответит глупость"): ___________
+</pre>
+</div>
+
+<h3>Где искать респондентов</h3>
+
+<table>
+<tr><th>Канал</th><th>Действие</th><th>Ожидаемый response rate</th></tr>
+<tr><td>LinkedIn</td><td>Персональное сообщение CEO e-commerce (10-100 чел). «Строю AI-агент, хочу понять вашу боль. 15 мин?»</td><td>5-10%</td></tr>
+<tr><td>Telegram-чаты</td><td>Бизнес-чаты предпринимателей. Пост: «Делаю ресерч, ищу 5 CEO для 15-мин интервью»</td><td>3-5%</td></tr>
+<tr><td>vc.ru комментарии</td><td>Найти тех, кто жалуется на support/автоматизацию. Написать в личку</td><td>10-15%</td></tr>
+<tr><td>Нетворк</td><td>Знакомые предприниматели</td><td>30-50%</td></tr>
+</table>
+
+</div>
+
+<!-- ==================== ЧАСТЬ VI. МОНИТОРИНГ ==================== -->
+<div class="content page-break">
+
+<h2>Часть VI. Мониторинг конкурентов</h2>
+
+<h3>Каналы и расписание</h3>
+
+<h4>Ежедневно (5 мин)</h4>
+<table>
+<tr><th>Что</th><th>Где</th><th>На что смотреть</th></tr>
+<tr><td>Twitter/X лента</td><td>@florentcrivello, @joaomdmoura</td><td>Анонсы, стратегия, инсайты</td></tr>
+<tr><td>Telegram AI-каналы</td><td>Всё об AI, Трансформер</td><td>Темы, которые волнуют ЦА</td></tr>
+</table>
+
+<h4>Еженедельно (30 мин)</h4>
+<table>
+<tr><th>Что</th><th>Где</th><th>На что смотреть</th></tr>
+<tr><td>Changelogs</td><td>Relevance AI, CrewAI, Lindy, Dify</td><td>Новые фичи, direction</td></tr>
+<tr><td>YouTube</td><td>Nate Herk, Jack Roberts, Matt Wolfe, Sabrina</td><td>Что залетает, форматы, темы</td></tr>
+<tr><td>Reddit</td><td>r/artificial, r/ClaudeAI, r/SaaS</td><td>Боли пользователей, вопросы</td></tr>
+<tr><td>ProductHunt</td><td>AI Agents категория</td><td>Новые конкуренты</td></tr>
+</table>
+
+<h4>Ежемесячно (1 час)</h4>
+<table>
+<tr><th>Что</th><th>Где</th><th>На что смотреть</th></tr>
+<tr><td>vc.ru + Хабр</td><td>Поиск по «AI агент» + «чат-бот»</td><td>Российские конкуренты, кейсы</td></tr>
+<tr><td>G2 / Capterra</td><td>AI Agent Platforms категория</td><td>Новые продукты, рейтинги</td></tr>
+<tr><td>Newsletters</td><td>The Neuron, TLDR AI, Ben's Bites</td><td>Тренды, funding, launches</td></tr>
+<tr><td>Pricing pages</td><td>Все конкуренты</td><td>Изменения в ценах</td></tr>
+</table>
+
+<h3>Шаблон еженедельного отчёта</h3>
+
+<div class="box">
+<pre style="font-family: monospace; font-size: 9pt; line-height: 1.6;">
+## Конкурентная разведка — Неделя [#] ([даты])
+
+### Ключевые события
+1. ___________
+2. ___________
+3. ___________
+
+### Угрозы
+- [ ] ___________
+
+### Возможности
+- [ ] ___________
+
+### Контент-идеи (из мониторинга)
+- ___________
+- ___________
+
+### Действия на следующую неделю
+- [ ] ___________
+</pre>
+</div>
+
+<h3>6 founder-брендов: карточки</h3>
+
+<table>
+<tr><th>Кто</th><th>Компания</th><th>Каналы</th><th>Стиль</th><th>Что красть</th></tr>
+<tr><td><strong>Flo Crivello</strong></td><td>Lindy AI ($28.5M)</td><td>Twitter, blog</td><td>Глубокие эссе, философия</td><td>Глубина мысли</td></tr>
+<tr><td><strong>João Moura</strong></td><td>CrewAI</td><td>Twitter, GitHub, YouTube</td><td>Build in public, open-source</td><td>Прозрачность</td></tr>
+<tr><td><strong>Nate Herk</strong></td><td>n8n educator</td><td>YouTube (650K)</td><td>«Я не dev, но покажу»</td><td>Доступность</td></tr>
+<tr><td><strong>Sabrina R.</strong></td><td>Blotato</td><td>YouTube, TikTok, newsletter</td><td>Batch production, серии</td><td>Продакшн-метод</td></tr>
+<tr><td><strong>Matt Wolfe</strong></td><td>FutureTools</td><td>YouTube (890K)</td><td>Обзоры, consistency</td><td>Регулярность</td></tr>
+<tr><td><strong>Daniel V.</strong></td><td>Relevance AI ($42M)</td><td>Blog, YouTube</td><td>Tutorial → signup</td><td>Воронка контента</td></tr>
+</table>
+
+</div>
+
+<!-- ==================== ЧАСТЬ VII. ШПАРГАЛКИ ==================== -->
+<div class="content page-break">
+
+<h2>Часть VII. Референсы и шпаргалки</h2>
+
+<h3>Unit-экономика (шпаргалка)</h3>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="num">$20-55</div>
+    <div class="label">COGS создания<br>одного агента</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">82%</div>
+    <div class="label">Gross margin<br>(Starter tier)</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">9:1</div>
+    <div class="label">LTV:CAC ratio<br>(минимум)</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">1-2 мес</div>
+    <div class="label">CAC payback<br>period</div>
+  </div>
+</div>
+
+<h3>Pricing (шпаргалка)</h3>
+
+<table>
+<tr><th>Tier</th><th>Setup</th><th>Подписка</th><th>Включено</th></tr>
+<tr><td>Starter</td><td>$1,000</td><td>$300/мес</td><td>1 агент, 500 диалогов</td></tr>
+<tr><td>Growth</td><td>$3,000</td><td>$1,000/мес</td><td>3 агента, 3000 диалогов, analytics</td></tr>
+<tr><td>Scale</td><td>$5,000</td><td>$2,000/мес</td><td>5+ агентов, unlimited, SLA</td></tr>
+<tr><td>White-label</td><td>$5,000</td><td>$1,500 + $200/agent</td><td>Для агентств</td></tr>
+</table>
+
+<h3>Ключевые метрики рынка</h3>
+
+<table>
+<tr><th>Метрика</th><th>Значение</th></tr>
+<tr><td>Рынок AI-агентов (2026)</td><td>$7.8B</td></tr>
+<tr><td>Рынок AI-агентов к 2030</td><td>$52B (CAGR 46%)</td></tr>
+<tr><td>% SMB инвестирующих в AI (US)</td><td>57%</td></tr>
+<tr><td>Российский рынок ИИ (2026)</td><td>700-900 млрд руб.</td></tr>
+<tr><td>Вертикальные стартапы → $1M ARR</td><td>9 мес (vs 16 для горизонтальных)</td></tr>
+<tr><td>First-mover advantage window</td><td>~12 месяцев</td></tr>
+<tr><td>Галлюцинации Claude Sonnet</td><td>~3% (avg рынка 8.2%)</td></tr>
+<tr><td>Compound accuracy (10 шагов × 85%)</td><td>19.7%</td></tr>
+</table>
+
+<h3>5 страхов CEO (для контента)</h3>
+
+<table>
+<tr><th>#</th><th>Страх</th><th>%</th><th>Как снимать в контенте</th></tr>
+<tr><td>1</td><td>Потеря аутентичности</td><td>65%</td><td>«AI не заменяет вас, он заменяет ожидание»</td></tr>
+<tr><td>2</td><td>Галлюцинации</td><td>60%</td><td>Показать RAG + verification layer + цифры accuracy</td></tr>
+<tr><td>3</td><td>Потеря контроля</td><td>50%</td><td>Дашборд, все диалоги видны, escalation rules</td></tr>
+<tr><td>4</td><td>Переплата за хайп</td><td>45%</td><td>Честные цифры стоимости, ROI-калькулятор</td></tr>
+<tr><td>5</td><td>FOMO</td><td>57%</td><td>Кейсы конкурентов, которые уже внедрили</td></tr>
+</table>
+
+<h3>7 покупательских триггеров</h3>
+
+<table>
+<tr><th>Триггер</th><th>Как использовать</th></tr>
+<tr><td>FOMO</td><td>«57% конкурентов уже внедрили» (факт, не давление)</td></tr>
+<tr><td>Loss aversion</td><td>«Теряете 340K/мес на пропущенных» (посчитать для клиента)</td></tr>
+<tr><td>Social proof</td><td>Кейсы, цитаты, отзывы design partners</td></tr>
+<tr><td>Risk reversal</td><td>«Не нравится за 14 дней — вернём деньги»</td></tr>
+<tr><td>Authority</td><td>Личный бренд, build in public, цифры и опыт</td></tr>
+<tr><td>Reciprocity</td><td>Бесплатный контент, шаблоны, калькулятор</td></tr>
+<tr><td>Scarcity</td><td>«5 мест для design partners» (реальное ограничение)</td></tr>
+</table>
+
+<h3>Список ресерч-документов</h3>
+
+<table>
+<tr><th>Документ</th><th>Файл</th><th>Что внутри</th></tr>
+<tr><td>Конкуренты</td><td>docs/COMPETITORS.md</td><td>15+ конкурентов, 4 категории, pricing</td></tr>
+<tr><td>Целевая аудитория</td><td>docs/TARGET-AUDIENCE.md</td><td>3 ICP, зрелость рынка, custdev</td></tr>
+<tr><td>Стратегия</td><td>docs/STRATEGY.md</td><td>Pricing, unit-экономика, break-even</td></tr>
+<tr><td>Валидация + GTM</td><td>docs/VALIDATION-AND-GTM.md</td><td>PoC план, eval, каналы, roadmap</td></tr>
+<tr><td>Бренд и стиль</td><td>docs/BRAND-STYLE.md</td><td>Психология ЦА, формулы, табу</td></tr>
+<tr><td>Конкурентная разведка</td><td>docs/COMPETITIVE-INTEL.md</td><td>6 founders, мониторинг</td></tr>
+<tr><td>Паттерны успеха</td><td>docs/SUCCESS-PATTERNS.md</td><td>6 паттернов, 10 ошибок, 7 ниш</td></tr>
+<tr><td>Сводный ресерч</td><td>docs/AI-Agent-Factory-Research.pdf</td><td>Вердикты и решения</td></tr>
+</table>
+
+<div class="footer">
+  <p><strong>AI Agent Factory — Action Kit v1.0</strong></p>
+  <p>Апрель 2026 · На основе 7 ресерч-документов · Готов к исполнению</p>
+  <p style="margin-top:8px; font-style:italic;">«Ресерч без действия — прокрастинация. Действие без ресерча — лотерея.»</p>
+</div>
+
+</div>
+
+</body>
+</html>
