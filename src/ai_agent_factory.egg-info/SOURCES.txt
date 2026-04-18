@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+src/agent_v1/__init__.py
+src/agent_v1/agent.py
+src/agent_v1/knowledge.py
+src/agent_v1/main.py
+src/ai_agent_factory.egg-info/PKG-INFO
+src/ai_agent_factory.egg-info/SOURCES.txt
+src/ai_agent_factory.egg-info/dependency_links.txt
+src/ai_agent_factory.egg-info/requires.txt
+src/ai_agent_factory.egg-info/top_level.txt

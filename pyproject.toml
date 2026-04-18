@@ -1,0 +1,18 @@
+[project]
+name = "ai-agent-factory"
+version = "0.1.0"
+description = "AI Agent Factory — automated AI agent creation pipeline"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.27.0",
+    "chromadb>=0.5.0",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+]
